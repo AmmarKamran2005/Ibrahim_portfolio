@@ -28,8 +28,8 @@ function BentoCard({
         display: "flex",
         flexDirection: "column",
         gap: "1rem",
-        padding: "1.5rem",
-        borderRadius: "12px",
+        padding: "1.25rem",
+        borderRadius: "12.5px",
         background: "var(--bg2)",
         border: "1px solid var(--b1)",
         boxShadow: "0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03)",
@@ -81,20 +81,19 @@ export default function BentoGrid() {
     <div
       style={{
         display: "grid",
-        gridTemplateColumns: "repeat(1, minmax(0, 1fr))",
         gap: "1.5rem",
         marginTop: "3rem",
         marginBottom: "5rem",
       }}
-      className="md:grid-cols-12"
+      className="grid-cols-1 md:grid-cols-12"
     >
       {/* Projects */}
-      {projects.map((p, i) => (
+      {projects.map((p) => (
         <BentoCard
           key={p.id}
           href={p.href}
           ariaLabel={`Project: ${p.title}`}
-          className={cn(i < 2 ? "md:col-span-6" : "md:col-span-4")}
+          className="col-span-full md:col-span-6"
         >
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "start" }}>
             <h3
@@ -142,7 +141,7 @@ export default function BentoGrid() {
       ))}
 
       {/* About card */}
-      <BentoCard href="/about" className="md:col-span-4" ariaLabel="Navigate to About Me">
+      <BentoCard href="/about" className="col-span-full md:col-span-4" ariaLabel="Navigate to About Me">
         <div style={{ fontSize: "0.75rem", textTransform: "uppercase", letterSpacing: "0.08em", color: "var(--t3)" }}>
           about.ts
         </div>
@@ -159,7 +158,7 @@ export default function BentoGrid() {
       </BentoCard>
 
       {/* Terminal card */}
-      <BentoCard href="/terminal" className="md:col-span-4" ariaLabel="Navigate to Interactive Terminal">
+      <BentoCard href="/terminal" className="col-span-full md:col-span-4" ariaLabel="Navigate to Interactive Terminal">
         <div style={{ fontSize: "0.75rem", textTransform: "uppercase", letterSpacing: "0.08em", color: "var(--t3)" }}>
           Terminal
         </div>
@@ -172,7 +171,7 @@ export default function BentoGrid() {
       </BentoCard>
 
       {/* Philosophy card */}
-      <BentoCard className="md:col-span-4" ariaLabel="My Philosophy">
+      <BentoCard className="col-span-full md:col-span-4" ariaLabel="My Philosophy">
         <div style={{ fontSize: "0.75rem", textTransform: "uppercase", letterSpacing: "0.08em", color: "var(--t3)" }}>
           Philosophy
         </div>
