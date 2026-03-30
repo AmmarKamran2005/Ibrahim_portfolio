@@ -55,7 +55,7 @@ function BentoCard({
 
 export default function BentoGrid() {
   return (
-    <div className="grid grid-cols-1 md:grid-cols-12 gap-6 mt-12 mb-20 auto-rows-fr transition-all duration-500">
+    <div className="grid grid-cols-1 md:grid-cols-12 gap-6 mt-12 mb-20 transition-all duration-500">
       
       {/* 
           LAYOUT ARCHITECTURE (DESKTOP):
@@ -72,47 +72,51 @@ export default function BentoGrid() {
         className="col-span-full md:col-span-8 md:row-span-2"
         ariaLabel={`Featured Project: ${projects[0].title}`}
       >
-        <div className="flex justify-between items-start mb-2">
+        <div className="flex justify-between items-start mb-4">
           <Badge status={projects[0].status} />
           <span className="text-[10px] font-mono opacity-40 uppercase tracking-widest">Featured</span>
         </div>
-        <h3 className="text-3xl font-bold tracking-tight mb-2 group-hover/card:text-acc transition-colors">
+        <h3 className="text-4xl font-bold tracking-tight mb-4 group-hover/card:text-acc transition-colors">
           {projects[0].title}
         </h3>
-        <p className="text-base text-t2 leading-relaxed mb-6 max-w-md">
+        <p className="text-lg text-t2 leading-relaxed mb-8 max-w-lg">
           {projects[0].tagline}
         </p>
-        <div className="mt-auto flex flex-wrap gap-2">
+        <div className="mt-auto flex flex-wrap gap-2 pt-4 border-t border-b1/30">
           {projects[0].stack.map((tech) => (
-            <span key={tech} className="px-3 py-1 bg-bg3 border border-b1 rounded-lg text-xs font-mono text-t3">
+            <span key={tech} className="px-3 py-1 bg-bg3/50 border border-b1 rounded-lg text-xs font-mono text-t3">
               {tech}
             </span>
           ))}
         </div>
       </BentoCard>
 
-      {/* About Card */}
+      {/* About Card: Restoring Code Snippet Feel */}
       <BentoCard href="/about" className="col-span-full md:col-span-4" ariaLabel="About Ibrahim">
-        <span className="text-[10px] font-mono opacity-40 uppercase tracking-widest mb-2 block">Identity</span>
-        <div className="font-mono text-sm leading-relaxed text-t2">
-          <span className="text-acc">whoami</span>
+        <span className="text-[10px] font-mono opacity-40 uppercase tracking-widest mb-3 block">identity.ts</span>
+        <div className="font-mono text-[13px] leading-relaxed text-t2 overflow-hidden">
+          <span className="text-t3">export const </span>
+          <span className="text-t1">ibrahim</span>
+          <span className="text-t3"> = {"{"}</span>
           <br />
-          Ibrahim Salman.
+          <span className="text-t3 pl-4">status: </span>
+          <span className="text-green">&quot;active&quot;</span>,
           <br />
-          Software Engineering student.
+          <span className="text-t3 pl-4">role: </span>
+          <span className="text-acc">&quot;developer&quot;</span>
           <br />
-          I build scrapers & LLM tools.
+          <span className="text-t3">{"}"}</span>
         </div>
       </BentoCard>
 
-      {/* Status Card (New Utility) */}
+      {/* Status Card */}
       <BentoCard className="col-span-full md:col-span-4" ariaLabel="Current Status">
-        <span className="text-[10px] font-mono opacity-40 uppercase tracking-widest mb-2 block">Status</span>
+        <span className="text-[10px] font-mono opacity-40 uppercase tracking-widest mb-3 block">Live Update</span>
         <div className="flex items-center gap-3">
           <div className="w-2 h-2 rounded-full bg-green animate-pulse" />
-          <span className="text-sm font-medium text-t1">Available for Internships</span>
+          <span className="text-sm font-medium text-t1">Open to Internships</span>
         </div>
-        <p className="text-xs text-t3 mt-2">Currently specializing in Machine Learning & Systems Architecture.</p>
+        <p className="text-xs text-t3 mt-3 leading-relaxed">Specializing in Python scrapers, Next.js, and Local LLM systems.</p>
       </BentoCard>
 
       {/* Row 3: Modular Trio */}
