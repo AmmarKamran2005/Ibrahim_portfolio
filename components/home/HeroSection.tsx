@@ -1,179 +1,169 @@
 "use client";
 
-import { useRef, useState } from "react";
-import gsap from "gsap";
-import { useGSAP } from "@gsap/react";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { useReducedMotion } from "framer-motion";
+import { useRef, useState, useEffect } from "react";
+import { m, AnimatePresence, useSpring, useMotionValue, useReducedMotion } from "framer-motion";
 import JellyButton from "@/components/ui/JellyButton";
 import { ArrowRight, Github } from "lucide-react";
-import { cn } from "@/lib/utils";
-
-// Register GSAP Plugins
-if (typeof window !== "undefined") {
-  gsap.registerPlugin(useGSAP, ScrollTrigger);
-}
 
 const HEADLINE_WORDS = ["Software", "that", "ships."];
-const CYCLING = ["that matter.", "that ship.", "that scale.", "that inspire."];
+const CYCLING = ["that matter.", "that scale.", "that inspire.", "that ship."];
 
 export default function HeroSection() {
-  const container = useRef<HTMLDivElement>(null);
-  const headlineRef = useRef<HTMLDivElement>(null);
-  const subRef = useRef<HTMLDivElement>(null);
-  const bioRef = useRef<HTMLParagraphElement>(null);
-  const ctaRef = useRef<HTMLDivElement>(null);
-  
+  const heroRef = useRef<HTMLDivElement>(null);
   const [cycleIdx, setCycleIdx] = useState(0);
+  const observerRef = useRef<IntersectionObserver | null>(null);
+  const activeRef = useRef(true);
   const shouldReduceMotion = useReducedMotion();
 
-  // 1. Core Entrance Animations (2026 Pro Max Strategy)
-  useGSAP(() => {
-    if (shouldReduceMotion) {
-      gsap.set([".word", subRef.current, bioRef.current, ".cta-btn"], { 
-        opacity: 1, 
-        y: 0, 
-        rotateX: 0 
-      });
-      return;
-    }
+  // Mouse Parallax Logic
+  const mouseX = useMotionValue(0);
+  const mouseY = useMotionValue(0);
+  const springX = useSpring(mouseX, { stiffness: 60, damping: 25 });
+  const springY = useSpring(mouseY, { stiffness: 60, damping: 25 });
 
-    const tl = gsap.timeline({ defaults: { ease: "power4.out" } });
-
-    tl.from(".word", {
-      y: 40,
-      opacity: 0,
-      rotateX: -20,
-      stagger: 0.1,
-      duration: 1.2,
-    })
-    .from(subRef.current, {
-      y: 20,
-      opacity: 0,
-      duration: 0.8,
-    }, "-=0.8")
-    .from(bioRef.current, {
-      y: 20,
-      opacity: 0,
-      duration: 0.8,
-    }, "-=0.6")
-    .from(".cta-btn", {
-      y: 20,
-      opacity: 0,
-      stagger: 0.1,
-      duration: 0.8,
-    }, "-=0.4");
-
-    // Scroll-driven scale down (Subtle)
-    gsap.to(container.current, {
-      scale: 0.95,
-      opacity: 0.8,
-      scrollTrigger: {
-        trigger: container.current,
-        start: "top top",
-        end: "bottom top",
-        scrub: true,
-      }
-    });
-  }, { scope: container, dependencies: [shouldReduceMotion] });
-
-  // 2. High-Perf Parallax (quickSetter avoids React render loop)
-  useGSAP(() => {
-    if (shouldReduceMotion) return;
-
-    const xSetter = gsap.quickSetter(container.current, "x", "px");
-    const ySetter = gsap.quickSetter(container.current, "y", "px");
-    
-    const handleMouse = (e: MouseEvent) => {
-      const { clientX, clientY } = e;
-      const { innerWidth, innerHeight } = window;
-      const x = (clientX / innerWidth - 0.5) * 40; // Max 40px move
-      const y = (clientY / innerHeight - 0.5) * 40;
-      
-      xSetter(x);
-      ySetter(y);
-    };
-
-    window.addEventListener("mousemove", handleMouse);
-    return () => window.removeEventListener("mousemove", handleMouse);
-  }, { scope: container, dependencies: [shouldReduceMotion] });
-
-  // 3. Cycling sub-headline logic
-  useGSAP(() => {
+  useEffect(() => {
     if (shouldReduceMotion) return;
 
     const interval = setInterval(() => {
-      const el = subRef.current;
-      if (!el) return;
-
-      gsap.to(el, {
-        y: -10,
-        opacity: 0,
-        duration: 0.3,
-        onComplete: () => {
-          setCycleIdx((i) => (i + 1) % CYCLING.length);
-          gsap.fromTo(el, 
-            { y: 10, opacity: 0 }, 
-            { y: 0, opacity: 1, duration: 0.3 }
-          );
-        }
-      });
-    }, 4000);
+      setCycleIdx((prev) => (prev + 1) % CYCLING.length);
+    }, 4500);
     return () => clearInterval(interval);
-  }, { scope: container, dependencies: [shouldReduceMotion] });
+  }, [shouldReduceMotion]);
+
+  useEffect(() => {
+    const hero = heroRef.current;
+    if (!hero) return;
+
+    let isTouch = false;
+    if (typeof window !== "undefined") {
+      isTouch = window.matchMedia("(pointer: coarse)").matches;
+    }
+
+    const handleMouse = (e: MouseEvent) => {
+      if (!activeRef.current || shouldReduceMotion) return;
+      const cx = window.innerWidth / 2;
+      const cy = window.innerHeight / 2;
+      mouseX.set(((e.clientX - cx) / cx) * 18);
+      mouseY.set(((e.clientY - cy) / cy) * 12);
+    };
+
+    if (!isTouch && !shouldReduceMotion) {
+      window.addEventListener("mousemove", handleMouse);
+    }
+
+    observerRef.current = new IntersectionObserver(
+      ([entry]) => {
+        activeRef.current = entry.isIntersecting;
+      },
+      { threshold: 0.1 }
+    );
+    observerRef.current.observe(hero);
+
+    return () => {
+      if (!isTouch) window.removeEventListener("mousemove", handleMouse);
+      observerRef.current?.disconnect();
+    };
+  }, [shouldReduceMotion, mouseX, mouseY]);
 
   return (
-    <div 
-      ref={container} 
-      className={cn("relative will-change-transform", "perspective-1000")}
+    <m.div
+      ref={heroRef}
+      style={{ 
+        x: shouldReduceMotion ? 0 : springX, 
+        y: shouldReduceMotion ? 0 : springY, 
+        position: "relative" 
+      }}
     >
       {/* Headline */}
       <div
-        ref={headlineRef}
-        className="text-[clamp(2.5rem,8vw,4.5rem)] font-mono font-bold leading-[1.05] mb-6 tracking-tighter text-[var(--t1)] perspective-1000"
+        style={{
+          fontSize: "clamp(2rem, 5vw, 3.5rem)",
+          fontFamily: "var(--font-geist-mono), monospace",
+          fontWeight: 700,
+          lineHeight: 1.1,
+          marginBottom: "1rem",
+          letterSpacing: "-0.02em",
+          color: "var(--t1)",
+        }}
       >
         {HEADLINE_WORDS.map((word, i) => (
-          <span
-            key={i}
-            className="word hero-word"
+          <m.span
+            key={word}
+            initial={shouldReduceMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: i * 0.08, duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+            whileHover={shouldReduceMotion ? {} : { y: -5, rotate: -1.5 }}
+            style={{
+              display: "inline-block",
+              marginRight: "0.35em",
+              cursor: "default",
+            }}
           >
             {word}
-          </span>
+          </m.span>
         ))}
       </div>
 
       {/* Cycling sub-headline */}
-      <div className="h-8 overflow-hidden mb-10 relative">
-        <div
-          ref={subRef}
-          className="absolute text-lg text-[var(--t1)] font-mono"
-        >
-          {CYCLING[cycleIdx]}
-        </div>
+      <div
+        style={{
+          height: "2rem",
+          overflow: "hidden",
+          marginBottom: "2rem",
+          position: "relative",
+        }}
+      >
+        <AnimatePresence mode="wait">
+          <m.div
+            key={cycleIdx}
+            initial={shouldReduceMotion ? { opacity: 1, y: 0 } : { y: 16, opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            exit={shouldReduceMotion ? { opacity: 1, y: 0 } : { y: -16, opacity: 0 }}
+            transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+            style={{
+              position: "absolute",
+              fontSize: "1rem",
+              color: "var(--t2)",
+              fontFamily: "var(--font-geist-mono), monospace",
+            }}
+          >
+            {CYCLING[cycleIdx]}
+          </m.div>
+        </AnimatePresence>
       </div>
 
       {/* Bio */}
-      <p
-        ref={bioRef}
-        className="text-[var(--t2)] text-[1rem] leading-relaxed max-w-[540px] mb-10 font-sans opacity-90"
+      <m.p
+        initial={shouldReduceMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 12 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.35, duration: 0.5 }}
+        style={{
+          color: "var(--t2)",
+          fontSize: "0.9375rem",
+          lineHeight: 1.7,
+          maxWidth: "520px",
+          marginBottom: "2rem",
+          fontFamily: "var(--font-geist-sans), sans-serif",
+        }}
       >
-        SE student at UET Taxila. I build high-performance scrapers, Next.js applications,
-        and internal tools that scale. Focused on the intersection of **AI and DX**.
-      </p>
+        SE student at UET Taxila. I build Python scrapers, Next.js applications,
+        and local-first LLM tools. Open to internships and freelance work.
+      </m.p>
 
       {/* CTAs */}
-      <div ref={ctaRef} className="flex gap-4 flex-wrap">
-        <div className="cta-btn">
-          <JellyButton href="/projects">
-            View Projects <ArrowRight size={14} className="ml-1" />
-          </JellyButton>
-        </div>
-        <div className="cta-btn">
-          <JellyButton href="https://github.com/devhms" external>
-            <Github size={14} className="mr-2" /> GitHub
-          </JellyButton>
-        </div>
-      </div>
-    </div>
+      <m.div
+        initial={shouldReduceMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 12 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.45, duration: 0.5 }}
+        style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap" }}
+      >
+        <JellyButton href="/projects">
+          View Projects <ArrowRight size={14} />
+        </JellyButton>
+        <JellyButton href="https://github.com/devhms" external>
+          <Github size={14} /> GitHub
+        </JellyButton>
+      </m.div>
+    </m.div>
   );
 }

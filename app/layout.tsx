@@ -1,14 +1,6 @@
 import type { Metadata, Viewport } from "next";
-import { Archivo, Space_Grotesk } from "next/font/google";
-const archivo = Archivo({
-  subsets: ["latin"],
-  variable: "--font-archivo",
-});
-
-const spaceGrotesk = Space_Grotesk({
-  subsets: ["latin"],
-  variable: "--font-space-grotesk",
-});
+import { GeistSans } from "geist/font/sans";
+import { GeistMono } from "geist/font/mono";
 import { Analytics } from "@vercel/analytics/react";
 import Providers from "@/components/providers/Providers";
 import Sidebar from "@/components/layout/Sidebar";
@@ -23,16 +15,17 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  width:             "device-width",
-  initialScale:      1,
-  maximumScale:      1,              // iOS zoom prevention (WCAG-safe)
-  interactiveWidget: "resizes-content", // Chrome Android shrink-to-fit
+  width: "device-width",
+  initialScale: 1,
+  maximumScale: 5,
+  userScalable: true,
+  interactiveWidget: "resizes-content",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" suppressHydrationWarning data-scroll-behavior="smooth" className={`${archivo.variable} ${spaceGrotesk.variable}`}>
-      <body className="overflow-x-hidden">
+    <html lang="en" suppressHydrationWarning data-scroll-behavior="smooth" className={`${GeistSans.variable} ${GeistMono.variable}`}>
+      <body className="overflow-x-hidden font-sans">
         <Providers>
           <div className="grain" aria-hidden="true" />
           <div className="aurora" aria-hidden="true">
