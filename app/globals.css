@@ -211,7 +211,7 @@ pre {
   overflow-y: auto;
   display: flex;
   flex-direction: column;
-  z-index: 100;
+  z-index: 500;
   transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 

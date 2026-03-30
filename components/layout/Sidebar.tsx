@@ -54,18 +54,18 @@ function NavLink({
         {active && (
           <motion.div
             layoutId="active-nav-line"
-            className="absolute left-0 w-[3px] h-5 bg-acc rounded-full"
-            initial={{ opacity: 0, x: -10 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: -10 }}
-            transition={{ type: "spring", stiffness: 350, damping: 30 }}
+            className="absolute left-0 w-[4px] h-5 bg-acc rounded-full z-10"
+            initial={{ opacity: 0, scale: 0.5 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.5 }}
+            transition={{ type: "spring", stiffness: 400, damping: 35 }}
           />
         )}
       </AnimatePresence>
 
       <Icon 
         size={16} 
-        strokeWidth={active ? 2.25 : 1.5} 
+        strokeWidth={active ? 2.5 : 1.75} 
         className={cn("transition-colors", active ? "text-acc" : "group-hover:text-acc")} 
       />
       <span className="sidebar-label flex-1 truncate">{label}</span>
@@ -82,14 +82,16 @@ export default function Sidebar() {
 
   return (
     <>
-      {/* Mobile Menu Trigger */}
-      <button
-        onClick={() => setOpen(true)}
-        aria-label="Open navigation"
-        className="md:hidden fixed top-4 left-4 z-[301] bg-bg2/80 backdrop-blur-md border border-b1 rounded-lg p-2 text-t1 shadow-lg active:scale-95 transition-transform"
-      >
-        <Menu size={20} />
-      </button>
+      {/* Mobile Menu Trigger (Hamburger) */}
+      {!open && (
+        <button
+          onClick={() => setOpen(true)}
+          aria-label="Open navigation"
+          className="md:hidden fixed top-4 left-4 z-[450] bg-bg2 border border-b1 rounded-lg p-2 text-t1 shadow-xl active:scale-90 transition-all hover:border-acc/50"
+        >
+          <Menu size={20} />
+        </button>
+      )}
 
       {/* Main Sidebar Context */}
       <nav
@@ -101,17 +103,17 @@ export default function Sidebar() {
         aria-label="Main navigation"
       >
         {/* Branding Area */}
-        <div className="p-6 border-b border-b1 flex items-center justify-between shrink-0">
+        <div className="p-6 border-b border-b1 flex items-center justify-between shrink-0 bg-bg2">
           <Link
             href="/"
             className="flex items-center gap-3 no-underline group"
             onClick={() => setOpen(false)}
           >
-            <div className="w-8 h-8 bg-acc rounded-lg flex items-center justify-center transition-all duration-300 group-hover:rotate-6 group-hover:scale-105 shadow-lg shadow-acc/10">
+            <div className="w-8 h-8 bg-acc rounded-lg flex items-center justify-center transition-all duration-300 group-hover:rotate-6 group-hover:scale-110 shadow-lg shadow-acc/20 ring-2 ring-acc/10">
               <Zap size={16} className="text-bg fill-bg" strokeWidth={2.5} />
             </div>
             <div className="sidebar-title flex flex-col">
-              <span className="text-[14px] font-bold text-t1 tracking-tight leading-none">@devhms</span>
+              <span className="text-[14px] font-bold text-t1 tracking-tight leading-none group-hover:text-acc transition-colors">@devhms</span>
               <span className="text-[10px] text-t3 mt-1 font-mono uppercase tracking-widest opacity-60">Ibrahim Salman</span>
             </div>
           </Link>
@@ -119,7 +121,7 @@ export default function Sidebar() {
           {open && (
             <button
               onClick={() => setOpen(false)}
-              className="md:hidden p-1 text-t2 hover:text-t1"
+              className="md:hidden p-1.5 text-t2 hover:text-t1 bg-bg3 border border-b1 rounded-md transition-colors"
               aria-label="Close menu"
             >
               <X size={20} />
@@ -128,12 +130,12 @@ export default function Sidebar() {
         </div>
 
         {/* Navigation Links Area */}
-        <div className="flex-1 px-2.5 py-6 overflow-y-auto min-h-0 custom-scrollbar">
+        <div className="flex-1 px-3 py-6 overflow-y-auto min-h-0 bg-bg2 custom-scrollbar">
           <div className="mb-8">
-            <div className="px-4 mb-4 text-[10px] uppercase font-mono tracking-[0.15em] text-t3 opacity-40 select-none">
+            <div className="px-4 mb-4 text-[10px] uppercase font-mono tracking-[0.2em] text-t3 opacity-40 select-none">
               Navigation
             </div>
-            <div className="space-y-1">
+            <div className="space-y-1.5">
               {navItems.map((item) => (
                 <NavLink
                   key={item.href}
@@ -148,14 +150,14 @@ export default function Sidebar() {
         </div>
 
         {/* Footer / Meta Data Area */}
-        <div className="p-5 border-t border-b1 bg-bg2/40 [-webkit-backdrop-filter:blur(8px)] backdrop-blur-md shrink-0">
-          <div className="text-[11px] font-mono text-t3 opacity-50 mb-3">
+        <div className="p-6 border-t border-b1 bg-bg2 shrink-0">
+          <div className="text-[11px] font-mono text-t3 opacity-60 mb-4 leading-relaxed">
             UET Taxila · SE Sem 2
           </div>
-          <div className="flex items-center gap-2.5 text-green text-[12px] font-medium tracking-tight">
+          <div className="flex items-center gap-3 text-green text-[12px] font-medium tracking-tight">
             <span className="relative flex h-2 w-2">
               <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green opacity-75"></span>
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-green shadow-[0_0_8px_rgba(21,128,61,0.5)]"></span>
+              <span className="relative inline-flex rounded-full h-2 w-2 bg-green shadow-[0_0_10px_rgba(21,128,61,0.6)]"></span>
             </span>
             Open to work
           </div>
@@ -170,7 +172,7 @@ export default function Sidebar() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={() => setOpen(false)}
-            className="fixed inset-0 bg-black/60 [-webkit-backdrop-filter:blur(4px)] backdrop-blur-sm z-[200] md:hidden"
+            className="fixed inset-0 bg-black/65 backdrop-blur-md z-[400] md:hidden"
           />
         )}
       </AnimatePresence>
