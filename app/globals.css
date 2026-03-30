@@ -14,6 +14,7 @@
   --t2:       #6b6055;
   --t3:       #a39a8e;
   --acc:      #0066cc;
+  --acc-glow: rgba(0, 102, 204, 0.15);
   --acc-bg:   rgba(0, 102, 204, 0.05);
   --acc-b:    rgba(0, 102, 204, 0.2);
   --green:    #15803d;
@@ -37,6 +38,7 @@
   --t2:       #a09488;
   --t3:       #5a5248;
   --acc:      #e8a020;
+  --acc-glow: rgba(232, 160, 32, 0.2);
   --acc-bg:   rgba(232, 160, 32, 0.1);
   --acc-b:    rgba(232, 160, 32, 0.3);
   --green:    #6abf69;
@@ -343,3 +345,34 @@ pre {
   0%, 100% { opacity: 1; }
   50%       { opacity: 0; }
 }
+
+/* ─── BENTO PREMIUM UTILS (2025) ─────────────────────────────────────── */
+.bento-glass {
+  background: var(--bg2);
+  backdrop-filter: blur(8px);
+  border: 1px solid var(--b1);
+  border-radius: 24px;
+  overflow: hidden;
+  transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.bento-glass:hover {
+  transform: translateY(-4px);
+  border-color: var(--acc-b);
+  box-shadow: 0 20px 40px -20px rgba(0, 0, 0, 0.2), 0 0 15px var(--acc-glow);
+}
+
+.bento-anchor {
+  border-color: var(--acc-b);
+  box-shadow: 0 0 15px var(--acc-glow);
+}
+
+.bento-anchor::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 0%, var(--acc-glow), transparent 70%);
+  opacity: 0.5;
+  pointer-events: none;
+}
+

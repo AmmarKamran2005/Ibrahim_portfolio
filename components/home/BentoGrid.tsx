@@ -11,57 +11,28 @@ function BentoCard({
   href,
   className = "",
   ariaLabel,
+  anchor = false,
 }: {
   children: React.ReactNode;
   href?: string;
   className?: string;
   ariaLabel?: string;
+  anchor?: boolean;
 }) {
   const shouldReduceMotion = useReducedMotion();
 
-  const CardContent = (
+  const content = (
     <div
       role="article"
       aria-label={ariaLabel}
-      style={{
-        height: "100%",
-        display: "flex",
-        flexDirection: "column",
-        gap: "1rem",
-        padding: "1.25rem",
-        borderRadius: "12.5px",
-        background: "var(--bg2)",
-        border: "1px solid var(--b1)",
-        boxShadow: "0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03)",
-        transition: "transform 0.2s, border-color 0.2s, box-shadow 0.2s",
-        position: "relative",
-        overflow: "hidden",
-      }}
+      className={cn(
+        "bento-glass h-full p-6 flex flex-col gap-4 relative group/card",
+        anchor && "bento-anchor"
+      )}
     >
       {children}
     </div>
   );
-
-  if (href) {
-    return (
-      <m.div
-        className={className}
-        initial={shouldReduceMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true }}
-        whileHover={shouldReduceMotion ? {} : { y: -5, scale: 1.01 }}
-        transition={{ duration: 0.4 }}
-      >
-        <Link 
-          href={href} 
-          className="no-underline text-inherit block h-full group"
-          aria-label={ariaLabel}
-        >
-          {CardContent}
-        </Link>
-      </m.div>
-    );
-  }
 
   return (
     <m.div
@@ -69,114 +40,127 @@ function BentoCard({
       initial={shouldReduceMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true }}
-      transition={{ duration: 0.4 }}
+      transition={{ duration: 0.5, ease: [0.23, 1, 0.32, 1] }}
     >
-      {CardContent}
+      {href ? (
+        <Link href={href} className="block h-full no-underline text-inherit outline-none">
+          {content}
+        </Link>
+      ) : (
+        content
+      )}
     </m.div>
   );
 }
 
 export default function BentoGrid() {
   return (
-    <div
-      style={{
-        marginTop: "3rem",
-        marginBottom: "5rem",
-      }}
-      className="grid grid-cols-1 md:grid-cols-12 gap-6"
-    >
-      {/* Projects */}
-      {projects.map((p) => (
-        <BentoCard
-          key={p.id}
-          href={p.href}
-          ariaLabel={`Project: ${p.title}`}
-          className="col-span-full md:col-span-6"
-        >
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "start" }}>
-            <h3
-              style={{
-                fontSize: "1.125rem",
-                fontWeight: 600,
-                color: "var(--t1)",
-                margin: 0,
-              }}
-            >
-              {p.title}
-            </h3>
-            <Badge status={p.status} />
-          </div>
-          <p
-            style={{
-              fontSize: "0.875rem",
-              color: "var(--t2)",
-              lineHeight: 1.6,
-              margin: 0,
-              flex: 1,
-            }}
-          >
-            {p.tagline}
-          </p>
-          <div style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem" }}>
-            {p.stack.slice(0, 3).map((tech) => (
-              <span
-                key={tech}
-                style={{
-                  fontSize: "0.75rem",
-                  color: "var(--t3)",
-                  background: "var(--bg3)",
-                  border: "1px solid var(--b1)",
-                  borderRadius: "4px",
-                  padding: "0.25rem 0.625rem",
-                  fontFamily: "var(--font-geist-mono), monospace",
-                }}
-              >
-                {tech}
-              </span>
-            ))}
-          </div>
-        </BentoCard>
-      ))}
+    <div className="grid grid-cols-1 md:grid-cols-12 gap-6 mt-12 mb-20 auto-rows-fr transition-all duration-500">
+      
+      {/* 
+          LAYOUT ARCHITECTURE (DESKTOP):
+          Row 1: [ Project 0 (8x2) ] [ About (4x1)  ]
+          Row 2: [ (Proj 0 cont.)   ] [ Status (4x1) ]
+          Row 3: [ Project 1 (4x1) ] [ Project 2 (4x1) ] [ Terminal (4x1) ]
+          Row 4: [ Project 3 (8x1) ] [ Philosophy (4x1) ]
+      */}
 
-      {/* About card */}
-      <BentoCard href="/about" className="col-span-full md:col-span-4" ariaLabel="Navigate to About Me">
-        <div style={{ fontSize: "0.75rem", textTransform: "uppercase", letterSpacing: "0.08em", color: "var(--t3)" }}>
-          about.ts
+      {/* Row 1 & 2: Anchor Spotlight */}
+      <BentoCard
+        href={projects[0].href}
+        anchor
+        className="col-span-full md:col-span-8 md:row-span-2"
+        ariaLabel={`Featured Project: ${projects[0].title}`}
+      >
+        <div className="flex justify-between items-start mb-2">
+          <Badge status={projects[0].status} />
+          <span className="text-[10px] font-mono opacity-40 uppercase tracking-widest">Featured</span>
         </div>
-        <div style={{ fontFamily: "var(--font-geist-mono), monospace", fontSize: "0.875rem", color: "var(--t2)", lineHeight: 1.7 }}>
-          <span style={{ color: "var(--t3)" }}>export const </span>
-          <span style={{ color: "var(--t1)" }}>ibrahim</span>
-          <span style={{ color: "var(--t3)" }}> = {"{"}</span>
-          <br />
-          <span style={{ color: "var(--t3)", paddingLeft: "1rem" }}>status: </span>
-          <span style={{ color: "#16a34a" }}>&quot;open-to-work&quot;</span>
-          <br />
-          <span style={{ color: "var(--t3)" }}>{"}"}</span>
+        <h3 className="text-3xl font-bold tracking-tight mb-2 group-hover/card:text-acc transition-colors">
+          {projects[0].title}
+        </h3>
+        <p className="text-base text-t2 leading-relaxed mb-6 max-w-md">
+          {projects[0].tagline}
+        </p>
+        <div className="mt-auto flex flex-wrap gap-2">
+          {projects[0].stack.map((tech) => (
+            <span key={tech} className="px-3 py-1 bg-bg3 border border-b1 rounded-lg text-xs font-mono text-t3">
+              {tech}
+            </span>
+          ))}
         </div>
       </BentoCard>
 
-      {/* Terminal card */}
-      <BentoCard href="/terminal" className="col-span-full md:col-span-4" ariaLabel="Navigate to Interactive Terminal">
-        <div style={{ fontSize: "0.75rem", textTransform: "uppercase", letterSpacing: "0.08em", color: "var(--t3)" }}>
-          Terminal
-        </div>
-        <div style={{ fontFamily: "var(--font-geist-mono), monospace", fontSize: "0.875rem", color: "var(--t2)", lineHeight: 1.7 }}>
-          <span style={{ color: "var(--acc)" }}>$ </span>
-          <span style={{ color: "var(--t1)" }}>whoami</span>
+      {/* About Card */}
+      <BentoCard href="/about" className="col-span-full md:col-span-4" ariaLabel="About Ibrahim">
+        <span className="text-[10px] font-mono opacity-40 uppercase tracking-widest mb-2 block">Identity</span>
+        <div className="font-mono text-sm leading-relaxed text-t2">
+          <span className="text-acc">whoami</span>
           <br />
-          <span>Ibrahim Salman — software student</span>
+          Ibrahim Salman.
+          <br />
+          Software Engineering student.
+          <br />
+          I build scrapers & LLM tools.
         </div>
       </BentoCard>
 
-      {/* Philosophy card */}
-      <BentoCard className="col-span-full md:col-span-4" ariaLabel="My Philosophy">
-        <div style={{ fontSize: "0.75rem", textTransform: "uppercase", letterSpacing: "0.08em", color: "var(--t3)" }}>
-          Philosophy
+      {/* Status Card (New Utility) */}
+      <BentoCard className="col-span-full md:col-span-4" ariaLabel="Current Status">
+        <span className="text-[10px] font-mono opacity-40 uppercase tracking-widest mb-2 block">Status</span>
+        <div className="flex items-center gap-3">
+          <div className="w-2 h-2 rounded-full bg-green animate-pulse" />
+          <span className="text-sm font-medium text-t1">Available for Internships</span>
         </div>
-        <blockquote style={{ fontFamily: "var(--font-geist-mono), monospace", fontSize: "0.875rem", color: "var(--t1)", lineHeight: 1.6, margin: 0, borderLeft: "2px solid var(--acc)", paddingLeft: "0.75rem" }}>
+        <p className="text-xs text-t3 mt-2">Currently specializing in Machine Learning & Systems Architecture.</p>
+      </BentoCard>
+
+      {/* Row 3: Modular Trio */}
+      <BentoCard href={projects[1].href} className="col-span-full md:col-span-4" ariaLabel={`Project: ${projects[1].title}`}>
+        <div className="flex justify-between items-start">
+          <h4 className="text-lg font-semibold">{projects[1].title}</h4>
+          <Badge status={projects[1].status} />
+        </div>
+        <p className="text-sm text-t2 line-clamp-2 mt-2">{projects[1].tagline}</p>
+      </BentoCard>
+
+      <BentoCard href={projects[2].href} className="col-span-full md:col-span-4" ariaLabel={`Project: ${projects[2].title}`}>
+        <div className="flex justify-between items-start">
+          <h4 className="text-lg font-semibold">{projects[2].title}</h4>
+          <Badge status={projects[2].status} />
+        </div>
+        <p className="text-sm text-t2 line-clamp-2 mt-2">{projects[2].tagline}</p>
+      </BentoCard>
+
+      <BentoCard href="/terminal" className="col-span-full md:col-span-4" ariaLabel="Interactive Terminal">
+        <span className="text-[10px] font-mono opacity-40 uppercase tracking-widest mb-2 block">Console</span>
+        <div className="font-mono text-xs text-acc group-hover/card:translate-x-1 transition-transform">
+          $ uptime --pretty
+        </div>
+        <p className="text-xs text-t2 mt-1">up 4 days, 12 hours, 14 mins</p>
+      </BentoCard>
+
+      {/* Row 4: Final Asymmetry */}
+      <BentoCard href={projects[3].href} className="col-span-full md:col-span-8" ariaLabel={`Project: ${projects[3].title}`}>
+        <div className="flex justify-between items-start mb-2">
+          <h4 className="text-xl font-bold">{projects[3].title}</h4>
+          <Badge status={projects[3].status} />
+        </div>
+        <p className="text-sm text-t2 max-w-sm">{projects[3].tagline}</p>
+        <div className="mt-4 flex gap-2">
+          {projects[3].stack.slice(0, 4).map(s => (
+            <span key={s} className="text-[10px] font-mono text-t3 opacity-60">#{s}</span>
+          ))}
+        </div>
+      </BentoCard>
+
+      <BentoCard className="col-span-full md:col-span-4" ariaLabel="Design Philosophy">
+        <span className="text-[10px] font-mono opacity-40 uppercase tracking-widest mb-2 block">Philosophy</span>
+        <blockquote className="border-l-2 border-acc pl-3 italic text-sm text-t2">
           &quot;Discipline equals freedom.&quot;
         </blockquote>
       </BentoCard>
+
     </div>
   );
 }
