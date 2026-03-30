@@ -17,7 +17,10 @@ import StatusBar from "@/components/layout/StatusBar";
 import { siteMetadata } from "@/lib/metadata";
 import "./globals.css";
 
-export const metadata: Metadata = siteMetadata;
+export const metadata: Metadata = {
+  ...siteMetadata,
+  metadataBase: new URL("https://portfolio-final-devhms.vercel.app"),
+};
 
 export const viewport: Viewport = {
   width:             "device-width",
@@ -28,7 +31,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" suppressHydrationWarning className={`${archivo.variable} ${spaceGrotesk.variable}`}>
+    <html lang="en" suppressHydrationWarning data-scroll-behavior="smooth" className={`${archivo.variable} ${spaceGrotesk.variable}`}>
       <body className="overflow-x-hidden">
         <Providers>
           <div className="grain" aria-hidden="true" />

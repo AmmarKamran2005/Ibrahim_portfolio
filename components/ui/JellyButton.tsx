@@ -1,6 +1,6 @@
 "use client";
 
-import { m } from "framer-motion";
+import { m, useReducedMotion } from "framer-motion";
 import Link from "next/link";
 
 interface JellyButtonProps {
@@ -10,6 +10,11 @@ interface JellyButtonProps {
 }
 
 export default function JellyButton({ href, children, external = false }: JellyButtonProps) {
+  const shouldReduceMotion = useReducedMotion();
+  const transitionProps = shouldReduceMotion 
+    ? { duration: 0.01 } 
+    : { type: "spring" as const, stiffness: 350, damping: 20 };
+
   const style = {
     display: "inline-flex",
     alignItems: "center",
@@ -34,9 +39,9 @@ export default function JellyButton({ href, children, external = false }: JellyB
         target="_blank"
         rel="noopener noreferrer"
         style={style}
-        whileHover={{ scale: 1.04, y: -2 }}
-        whileTap={{ scale: 0.97 }}
-        transition={{ type: "spring", stiffness: 350, damping: 20 }}
+        whileHover={{ scale: shouldReduceMotion ? 1 : 1.04, y: shouldReduceMotion ? 0 : -2 }}
+        whileTap={{ scale: shouldReduceMotion ? 1 : 0.97 }}
+        transition={transitionProps}
       >
         {children}
       </m.a>
@@ -45,9 +50,9 @@ export default function JellyButton({ href, children, external = false }: JellyB
 
   return (
     <m.div
-      whileHover={{ scale: 1.04, y: -2 }}
-      whileTap={{ scale: 0.97 }}
-      transition={{ type: "spring", stiffness: 350, damping: 20 }}
+      whileHover={{ scale: shouldReduceMotion ? 1 : 1.04, y: shouldReduceMotion ? 0 : -2 }}
+      whileTap={{ scale: shouldReduceMotion ? 1 : 0.97 }}
+      transition={transitionProps}
       style={{ display: "inline-block" }}
     >
       <Link href={href} style={style}>

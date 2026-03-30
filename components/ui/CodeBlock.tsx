@@ -7,15 +7,21 @@ interface CodeBlockProps {
   highlightLines?: number[];
 }
 
+/**
+ * Pro Max CodeBlock (2026 Edition)
+ * RSC pattern: Syntax highlighting happens on the server.
+ * Only the raw code string is sent to the client island (HapticCopy).
+ */
 export default function CodeBlock({ code, filename, highlightLines = [] }: CodeBlockProps) {
-const highlighted = highlight(code);
+  const highlighted = highlight(code);
+  
   const highlightStyles = highlightLines.length > 0 ? (
-    <style>{`
+    <style dangerouslySetInnerHTML={{ __html: `
       ${highlightLines.map(l => `pre code .sh__line:nth-child(${l}) { 
         background: var(--acc-bg); 
         border-left: 2px solid var(--acc); 
       }`).join('\n')}
-    `}</style>
+    `}} />
   ) : null;
 
   return (
@@ -43,6 +49,7 @@ const highlighted = highlight(code);
           >
             {filename}
           </span>
+          {/* Client Island: Only serialized prop is 'text' */}
           <HapticCopy text={code} />
         </div>
       )}

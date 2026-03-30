@@ -1,102 +1,106 @@
+"use client";
+
 import Link from "next/link";
+import { useRef } from "react";
+import gsap from "gsap";
+import { useGSAP } from "@gsap/react";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Badge from "@/components/ui/Badge";
 import { projects } from "@/lib/projects";
+import { cn } from "@/lib/utils";
+
+if (typeof window !== "undefined") {
+  gsap.registerPlugin(useGSAP, ScrollTrigger);
+}
 
 function BentoCard({
   children,
   href,
   className = "",
+  ariaLabel,
 }: {
   children: React.ReactNode;
   href?: string;
-  className?: string;
+  className?: string; // Grid spans (md:col-span-n)
+  ariaLabel?: string;
 }) {
-  const style = {
-    background: "var(--bg2)",
-    border: "1px solid var(--b1)",
-    borderRadius: "12px",
-    padding: "1.5rem",
-    display: "flex",
-    flexDirection: "column" as const,
-    gap: "1rem",
-    transition: "all 200ms ease",
-    textDecoration: "none",
-    color: "inherit",
-    minHeight: 140,
-    overflow: "hidden" as const,
-    boxShadow: "var(--shadow-sm)",
-  };
+  const innerCard = (
+    <div 
+      className="bento-card w-full h-full"
+      role="article"
+      aria-label={ariaLabel}
+    >
+      {children}
+    </div>
+  );
 
   if (href) {
     return (
-      <Link href={href} style={style} className={`bento-card ${className}`}>
-        {children}
+      <Link 
+        href={href} 
+        className={cn("no-underline text-inherit block group", className)} 
+        aria-label={ariaLabel}
+      >
+        {innerCard}
       </Link>
     );
   }
-  return <div style={style} className={`bento-card ${className}`}>{children}</div>;
+
+  return (
+    <div className={className}>
+      {innerCard}
+    </div>
+  );
 }
 
 export default function BentoGrid() {
+  const container = useRef<HTMLDivElement>(null);
+
+  useGSAP(() => {
+    gsap.from(".bento-card", {
+      y: 50,
+      opacity: 0,
+      stagger: 0.15,
+      duration: 1,
+      ease: "power3.out",
+      scrollTrigger: {
+        trigger: container.current,
+        start: "top 85%",
+        toggleActions: "play none none none",
+      }
+    });
+  }, { scope: container });
+
   return (
-    <div className="grid grid-cols-1 md:grid-cols-12 gap-4" style={{ marginTop: "3rem" }}>
+    <div 
+      ref={container}
+      className="grid grid-cols-1 md:grid-cols-12 gap-6 mt-12 mb-20"
+    >
       {/* Projects — 2 per row on large */}
       {projects.map((p, i) => (
-        <BentoCard key={p.id} href={p.href} className={i < 2 ? "col-span-full md:col-span-6" : "col-span-full md:col-span-4"}>
-          <div
-            style={{
-              display: "flex",
-              alignItems: "flex-start",
-              justifyContent: "space-between",
-              gap: "0.5rem",
-            }}
-          >
-            <h3
-              className="bento-title"
-              style={{
-                fontSize: "1rem",
-                fontFamily: "var(--font-archivo), sans-serif",
-                fontWeight: 600,
-                color: "var(--t1)",
-                margin: 0,
-              }}
-            >
+        <BentoCard 
+          key={p.id} 
+          href={p.href} 
+          ariaLabel={`Project: ${p.title}`}
+          className={cn(
+            "bento-card",
+            i < 2 ? "md:col-span-6" : "md:col-span-4"
+          )}
+        >
+          <div className="flex items-start justify-between gap-2">
+            <h3 className="text-base font-semibold text-[var(--t1)] font-sans m-0">
               {p.title}
             </h3>
             <Badge status={p.status} />
           </div>
-          <p
-            className="bento-desc"
-            style={{
-              fontSize: "0.875rem",
-              color: "var(--t2)",
-              lineHeight: 1.6,
-              margin: 0,
-              flex: 1,
-            }}
-          >
+          <p className="text-sm text-[var(--t2)] leading-relaxed m-0 flex-1 opacity-80">
             {p.tagline}
           </p>
-          <div
-            style={{
-              display: "flex",
-              flexWrap: "wrap",
-              gap: "0.375rem",
-            }}
-          >
+          <div className="flex flex-wrap gap-2">
             {p.stack.slice(0, 3).map((tech) => (
               <span
                 key={tech}
-                className="bento-tag"
-                style={{
-                  fontSize: "0.6875rem",
-                  color: "var(--t3)",
-                  background: "var(--bg3)",
-                  border: "1px solid var(--b1)",
-                  borderRadius: "3px",
-                  padding: "0.125rem 0.5rem",
-                  fontFamily: "var(--font-geist-mono), monospace",
-                }}
+                className="text-[10px] uppercase tracking-wider text-[var(--t3)] bg-[var(--bg3)] border border-[var(--b1)] rounded-md px-2 py-1 font-mono"
               >
                 {tech}
               </span>
@@ -106,91 +110,43 @@ export default function BentoGrid() {
       ))}
 
       {/* About card */}
-      <BentoCard href="/about" className="col-span-full md:col-span-4">
-        <div
-          style={{
-            fontSize: "0.6875rem",
-            textTransform: "uppercase",
-            letterSpacing: "0.08em",
-            color: "var(--t3)",
-          }}
-        >
+      <BentoCard href="/about" className="bento-card md:col-span-4" ariaLabel="Navigate to About Me">
+        <div className="text-[10px] uppercase tracking-[0.1em] text-[var(--t3)] font-mono">
           about.ts
         </div>
-        <div
-          style={{
-            fontFamily: "var(--font-space-grotesk), sans-serif",
-            fontSize: "0.875rem",
-            color: "var(--t2)",
-            lineHeight: 1.7,
-          }}
-        >
-          <span style={{ color: "var(--t3)" }}>export const </span>
-          <span style={{ color: "var(--t1)" }}>ibrahim</span>
-          <span style={{ color: "var(--t3)" }}> = {"{"}</span>
-          <br />
-          <span style={{ color: "var(--t3)", paddingLeft: "1rem" }}>
-            status:{" "}
-          </span>
-          <span style={{ color: "var(--green)" }}>&quot;open-to-work&quot;</span>
-          <br />
-          <span style={{ color: "var(--t3)" }}>{"}"}</span>
+        <div className="font-mono text-sm text-[var(--t2)] leading-relaxed">
+          <span className="text-[var(--t3)]">export const </span>
+          <span className="text-[var(--t1)]">ibrahim</span>
+          <span className="text-[var(--t3)]"> = {"{"}</span>
+          <div className="pl-4">
+            <span className="text-[var(--t3)]">status: </span>
+            <span className="text-green-500">&quot;open-to-work&quot;</span>
+          </div>
+          <span className="text-[var(--t3)]">{"}"}</span>
         </div>
       </BentoCard>
 
       {/* Terminal card */}
-      <BentoCard href="/terminal" className="col-span-full md:col-span-4">
-        <div
-          style={{
-            fontSize: "0.6875rem",
-            textTransform: "uppercase",
-            letterSpacing: "0.08em",
-            color: "var(--t3)",
-          }}
-        >
+      <BentoCard href="/terminal" className="bento-card md:col-span-4" ariaLabel="Navigate to Interactive Terminal">
+        <div className="text-[10px] uppercase tracking-[0.1em] text-[var(--t3)] font-mono">
           Terminal
         </div>
-        <div
-          style={{
-            fontFamily: "var(--font-geist-mono), monospace",
-            fontSize: "0.8125rem",
-            color: "var(--t2)",
-            lineHeight: 1.7,
-          }}
-        >
-          <span style={{ color: "var(--acc)" }}>$ </span>
-          <span style={{ color: "var(--t1)" }}>whoami</span>
-          <br />
-          <span>Ibrahim Salman — open to work</span>
+        <div className="font-mono text-sm text-[var(--t2)] leading-relaxed">
+          <span className="text-blue-500/80">$ </span>
+          <span className="text-[var(--t1)]">whoami</span>
+          <div className="opacity-70">Ibrahim Salman — software student</div>
         </div>
       </BentoCard>
 
       {/* Philosophy card */}
-      <BentoCard className="col-span-full md:col-span-4">
-        <div
-          style={{
-            fontSize: "0.6875rem",
-            textTransform: "uppercase",
-            letterSpacing: "0.08em",
-            color: "var(--t3)",
-          }}
-        >
+      <BentoCard className="bento-card md:col-span-4" ariaLabel="My Philosophy">
+        <div className="text-[10px] uppercase tracking-[0.1em] text-[var(--t3)] font-mono">
           Philosophy
         </div>
-        <blockquote
-          style={{
-            fontFamily: "var(--font-geist-mono), monospace",
-            fontSize: "0.875rem",
-            color: "var(--t1)",
-            lineHeight: 1.6,
-            margin: 0,
-            borderLeft: "2px solid var(--acc)",
-            paddingLeft: "0.75rem",
-          }}
-        >
+        <blockquote className="m-0 pl-4 border-l-2 border-blue-500 font-mono text-sm text-[var(--t1)] leading-relaxed">
           &quot;Discipline equals freedom.&quot;
         </blockquote>
-        <p style={{ fontSize: "0.75rem", color: "var(--t3)", margin: 0 }}>
+        <p className="text-[10px] text-[var(--t3)] m-0 font-mono italic">
           Ship first. Polish after.
         </p>
       </BentoCard>

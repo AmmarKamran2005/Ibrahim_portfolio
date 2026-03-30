@@ -27,20 +27,24 @@ export interface Project {
   href: string;
 }
 
+export type TerminalSegment = { text: string; color?: string };
+
 export interface TerminalLine {
   id: string;
   type: "output" | "input" | "error" | "welcome";
-  content: string;
+  segments: TerminalSegment[];
 }
 
 export interface TerminalState {
-  output: TerminalLine[];
+  lines: TerminalLine[];
   history: string[];
-  histIdx: number;
+  historyIdx: number;
 }
 
 export type TerminalAction =
   | { type: "PUSH"; line: TerminalLine }
+  | { type: "PUSH_MANY"; lines: TerminalLine[] }
   | { type: "CLEAR" }
-  | { type: "PUSH_HISTORY"; cmd: string }
+  | { type: "LOAD_HISTORY"; history: string[] }
+  | { type: "ADD_HISTORY"; cmd: string }
   | { type: "SET_HIST_IDX"; idx: number };

@@ -1,170 +1,179 @@
 "use client";
 
-import { m, useMotionValue, useSpring, AnimatePresence } from "framer-motion";
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
+import gsap from "gsap";
+import { useGSAP } from "@gsap/react";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { useReducedMotion } from "framer-motion";
 import JellyButton from "@/components/ui/JellyButton";
 import { ArrowRight, Github } from "lucide-react";
+import { cn } from "@/lib/utils";
+
+// Register GSAP Plugins
+if (typeof window !== "undefined") {
+  gsap.registerPlugin(useGSAP, ScrollTrigger);
+}
 
 const HEADLINE_WORDS = ["Software", "that", "ships."];
 const CYCLING = ["that matter.", "that ship.", "that scale.", "that inspire."];
 
 export default function HeroSection() {
-  // ── Cursor parallax ─────────────────────────────────────────────
-  // Called UNCONDITIONALLY (Rules of Hooks)
-  const mouseX = useMotionValue(0);
-  const mouseY = useMotionValue(0);
-  const springX = useSpring(mouseX, { stiffness: 50, damping: 20 });
-  const springY = useSpring(mouseY, { stiffness: 50, damping: 20 });
-
-  const heroRef = useRef<HTMLDivElement>(null);
-  const observerRef = useRef<IntersectionObserver | null>(null);
-  const activeRef = useRef(true);
-
-  // ── Cycling subheadline ──────────────────────────────────────────
+  const container = useRef<HTMLDivElement>(null);
+  const headlineRef = useRef<HTMLDivElement>(null);
+  const subRef = useRef<HTMLDivElement>(null);
+  const bioRef = useRef<HTMLParagraphElement>(null);
+  const ctaRef = useRef<HTMLDivElement>(null);
+  
   const [cycleIdx, setCycleIdx] = useState(0);
+  const shouldReduceMotion = useReducedMotion();
 
-  useEffect(() => {
-    const id = setInterval(() => {
-      setCycleIdx((i) => (i + 1) % CYCLING.length);
-    }, 4000);
-    return () => clearInterval(id);
-  }, []);
-
-  // ── Parallax setup (matchMedia inside useEffect only) ───────────
-  useEffect(() => {
-    const hero = heroRef.current;
-    if (!hero) return;
-
-    let isTouch = false;
-
-    // matchMedia check inside useEffect — never at component root
-    if (typeof window !== "undefined") {
-      isTouch = window.matchMedia("(pointer: coarse)").matches;
+  // 1. Core Entrance Animations (2026 Pro Max Strategy)
+  useGSAP(() => {
+    if (shouldReduceMotion) {
+      gsap.set([".word", subRef.current, bioRef.current, ".cta-btn"], { 
+        opacity: 1, 
+        y: 0, 
+        rotateX: 0 
+      });
+      return;
     }
 
+    const tl = gsap.timeline({ defaults: { ease: "power4.out" } });
+
+    tl.from(".word", {
+      y: 40,
+      opacity: 0,
+      rotateX: -20,
+      stagger: 0.1,
+      duration: 1.2,
+    })
+    .from(subRef.current, {
+      y: 20,
+      opacity: 0,
+      duration: 0.8,
+    }, "-=0.8")
+    .from(bioRef.current, {
+      y: 20,
+      opacity: 0,
+      duration: 0.8,
+    }, "-=0.6")
+    .from(".cta-btn", {
+      y: 20,
+      opacity: 0,
+      stagger: 0.1,
+      duration: 0.8,
+    }, "-=0.4");
+
+    // Scroll-driven scale down (Subtle)
+    gsap.to(container.current, {
+      scale: 0.95,
+      opacity: 0.8,
+      scrollTrigger: {
+        trigger: container.current,
+        start: "top top",
+        end: "bottom top",
+        scrub: true,
+      }
+    });
+  }, { scope: container, dependencies: [shouldReduceMotion] });
+
+  // 2. High-Perf Parallax (quickSetter avoids React render loop)
+  useGSAP(() => {
+    if (shouldReduceMotion) return;
+
+    const xSetter = gsap.quickSetter(container.current, "x", "px");
+    const ySetter = gsap.quickSetter(container.current, "y", "px");
+    
     const handleMouse = (e: MouseEvent) => {
-      if (!activeRef.current) return;
-      const cx = window.innerWidth / 2;
-      const cy = window.innerHeight / 2;
-      mouseX.set(((e.clientX - cx) / cx) * 18);
-      mouseY.set(((e.clientY - cy) / cy) * 12);
+      const { clientX, clientY } = e;
+      const { innerWidth, innerHeight } = window;
+      const x = (clientX / innerWidth - 0.5) * 40; // Max 40px move
+      const y = (clientY / innerHeight - 0.5) * 40;
+      
+      xSetter(x);
+      ySetter(y);
     };
 
-    if (!isTouch) {
-      window.addEventListener("mousemove", handleMouse);
-    }
+    window.addEventListener("mousemove", handleMouse);
+    return () => window.removeEventListener("mousemove", handleMouse);
+  }, { scope: container, dependencies: [shouldReduceMotion] });
 
-    // IntersectionObserver pauses when hero off-screen
-    observerRef.current = new IntersectionObserver(
-      ([entry]) => {
-        activeRef.current = entry.isIntersecting;
-      },
-      { threshold: 0.1 }
-    );
-    observerRef.current.observe(hero);
+  // 3. Cycling sub-headline logic
+  useGSAP(() => {
+    if (shouldReduceMotion) return;
 
-    return () => {
-      if (!isTouch) window.removeEventListener("mousemove", handleMouse);
-      observerRef.current?.disconnect();
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+    const interval = setInterval(() => {
+      const el = subRef.current;
+      if (!el) return;
+
+      gsap.to(el, {
+        y: -10,
+        opacity: 0,
+        duration: 0.3,
+        onComplete: () => {
+          setCycleIdx((i) => (i + 1) % CYCLING.length);
+          gsap.fromTo(el, 
+            { y: 10, opacity: 0 }, 
+            { y: 0, opacity: 1, duration: 0.3 }
+          );
+        }
+      });
+    }, 4000);
+    return () => clearInterval(interval);
+  }, { scope: container, dependencies: [shouldReduceMotion] });
 
   return (
-    <m.div
-      ref={heroRef}
-      style={{ x: springX, y: springY, position: "relative" }}
+    <div 
+      ref={container} 
+      className={cn("relative will-change-transform", "perspective-1000")}
     >
       {/* Headline */}
       <div
-        style={{
-          fontSize: "clamp(2rem, 5vw, 3.5rem)",
-          fontFamily: "var(--font-geist-mono), monospace",
-          fontWeight: 700,
-          lineHeight: 1.1,
-          marginBottom: "1rem",
-          letterSpacing: "-0.02em",
-          color: "var(--t1)",
-        }}
+        ref={headlineRef}
+        className="text-[clamp(2.5rem,8vw,4.5rem)] font-mono font-bold leading-[1.05] mb-6 tracking-tighter text-[var(--t1)] perspective-1000"
       >
         {HEADLINE_WORDS.map((word, i) => (
-          <m.span
-            key={word}
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: i * 0.08, duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-            whileHover={{ y: -5, rotate: -1.5 }}
-            style={{
-              display: "inline-block",
-              marginRight: "0.35em",
-              cursor: "default",
-            }}
+          <span
+            key={i}
+            className="word hero-word"
           >
             {word}
-          </m.span>
+          </span>
         ))}
       </div>
 
       {/* Cycling sub-headline */}
-      <div
-        style={{
-          height: "2rem",
-          overflow: "hidden",
-          marginBottom: "2rem",
-          position: "relative",
-        }}
-      >
-        <AnimatePresence mode="wait">
-          <m.div
-            key={cycleIdx}
-            initial={{ y: 16, opacity: 0 }}
-            animate={{ y: 0, opacity: 1 }}
-            exit={{ y: -16, opacity: 0 }}
-            transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-            style={{
-              position: "absolute",
-              fontSize: "1rem",
-              color: "var(--t2)",
-              fontFamily: "var(--font-geist-mono), monospace",
-            }}
-          >
-            {CYCLING[cycleIdx]}
-          </m.div>
-        </AnimatePresence>
+      <div className="h-8 overflow-hidden mb-10 relative">
+        <div
+          ref={subRef}
+          className="absolute text-lg text-[var(--t1)] font-mono"
+        >
+          {CYCLING[cycleIdx]}
+        </div>
       </div>
 
       {/* Bio */}
-      <m.p
-        initial={{ opacity: 0, y: 12 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.35, duration: 0.5 }}
-        style={{
-          color: "var(--t2)",
-          fontSize: "0.9375rem",
-          lineHeight: 1.7,
-          maxWidth: "520px",
-          marginBottom: "2rem",
-          fontFamily: "var(--font-geist-sans), sans-serif",
-        }}
+      <p
+        ref={bioRef}
+        className="text-[var(--t2)] text-[1rem] leading-relaxed max-w-[540px] mb-10 font-sans opacity-90"
       >
-        SE student at UET Taxila. I build Python scrapers, Next.js applications,
-        and local-first LLM tools. Open to internships and freelance work.
-      </m.p>
+        SE student at UET Taxila. I build high-performance scrapers, Next.js applications,
+        and internal tools that scale. Focused on the intersection of **AI and DX**.
+      </p>
 
       {/* CTAs */}
-      <m.div
-        initial={{ opacity: 0, y: 12 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.45, duration: 0.5 }}
-        style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap" }}
-      >
-        <JellyButton href="/projects">
-          View Projects <ArrowRight size={14} />
-        </JellyButton>
-        <JellyButton href="https://github.com/devhms" external>
-          <Github size={14} /> GitHub
-        </JellyButton>
-      </m.div>
-    </m.div>
+      <div ref={ctaRef} className="flex gap-4 flex-wrap">
+        <div className="cta-btn">
+          <JellyButton href="/projects">
+            View Projects <ArrowRight size={14} className="ml-1" />
+          </JellyButton>
+        </div>
+        <div className="cta-btn">
+          <JellyButton href="https://github.com/devhms" external>
+            <Github size={14} className="mr-2" /> GitHub
+          </JellyButton>
+        </div>
+      </div>
+    </div>
   );
 }

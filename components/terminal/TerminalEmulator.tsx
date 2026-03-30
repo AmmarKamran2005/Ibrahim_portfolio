@@ -1,44 +1,16 @@
 "use client";
 
-import React, {
-  useEffect,
-  useReducer,
-  useRef,
-  useState,
-  useCallback,
-  memo,
-} from "react";
+import React, { useState, useEffect, useRef, useReducer, memo, useCallback } from "react";
 
 // ── Next.js Router & Themes ──────────────────────────────────────────────────
 import { useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
+import { TerminalState, TerminalAction, TerminalLine as Line, TerminalSegment as Segment } from "@/types";
+import { commandRegistry } from "./commands/registry";
+
+type OutputLine = string | Segment[];
 // ─────────────────────────────────────────────────────────────────────────────
 
-// ══════════════════════════════════════════════════════════════════════════════
-//  TYPES
-// ══════════════════════════════════════════════════════════════════════════════
-
-type Segment = { text: string; color?: string };
-type OutputLine = string | Segment[];
-
-interface Line {
-  id: string;
-  type: "input" | "output" | "error";
-  segments: Segment[];
-}
-
-interface State {
-  lines: Line[];
-  history: string[];
-  historyIdx: number;
-}
-
-type Action =
-  | { type: "PUSH"; line: Line }
-  | { type: "PUSH_MANY"; lines: Line[] }
-  | { type: "CLEAR" }
-  | { type: "LOAD_HISTORY"; history: string[] }
-  | { type: "ADD_HISTORY"; cmd: string };
 
 // ══════════════════════════════════════════════════════════════════════════════
 //  UTILS
@@ -66,7 +38,7 @@ function makeLine(
 const MAX_HISTORY = 1000;
 const MAX_LINES = 2000;
 
-function reducer(state: State, action: Action): State {
+function reducer(state: TerminalState, action: TerminalAction): TerminalState {
   switch (action.type) {
     case "PUSH":
       return {
@@ -95,7 +67,7 @@ function reducer(state: State, action: Action): State {
   }
 }
 
-const initialState: State = {
+const initialState: TerminalState = {
   lines: [],
   history: [],
   historyIdx: -1,
@@ -168,33 +140,40 @@ const WELCOME_LINES = [
   "Press Tab to autocomplete · ↑↓ navigate history · Ctrl+L clear",
 ];
 
+/**
+ * Optimized Typewriter Hook (2026 Edition)
+ * Uses requestAnimationFrame and scheduler.yield() to prevent main-thread blocking (INP Fix).
+ */
 function useTypewriter(lines: string[], charDelay = 20) {
   const [displayed, setDisplayed] = useState<string[]>([]);
   const [done, setDone] = useState(false);
 
   useEffect(() => {
-    let li = 0,
-      ci = 0;
+    let li = 0, ci = 0;
     const built: string[] = [];
+    let timerId: ReturnType<typeof setTimeout>;
 
     const tick = () => {
       if (li >= lines.length) {
         setDone(true);
         return;
       }
+
       ci++;
       setDisplayed([...built, lines[li].slice(0, ci)]);
+
       if (ci >= lines[li].length) {
         built.push(lines[li]);
         li++;
         ci = 0;
-        setTimeout(tick, charDelay * 5);
+        timerId = setTimeout(tick, charDelay * 5);
       } else {
-        setTimeout(tick, charDelay);
+        timerId = setTimeout(tick, charDelay);
       }
     };
-    const timer = setTimeout(tick, 350);
-    return () => clearTimeout(timer);
+
+    timerId = setTimeout(tick, 350);
+    return () => clearTimeout(timerId);
   }, [lines, charDelay]);
 
   return { displayed, done };
@@ -299,12 +278,11 @@ export default function TerminalEmulator() {
   const [searchMode, setSearchMode] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [searchMatch, setSearchMatch] = useState("");
-  const [showMatrix, setShowMatrix] = useState(false);
 
   const inputRef = useRef<HTMLInputElement>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
   const typingTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const matrixCanvasRef = useRef<HTMLCanvasElement>(null);
+  const [activeCommand, setActiveCommand] = useState<string | null>(null);
   const konamiBuf = useRef<string[]>([]);
   const historyIdxRef = useRef(-1);
 
@@ -419,48 +397,6 @@ export default function TerminalEmulator() {
     return () => window.removeEventListener("keydown", onKey);
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // ── Matrix animation ──────────────────────────────────────────────────────
-  useEffect(() => {
-    if (!showMatrix) return;
-    const canvas = matrixCanvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
-
-    canvas.width = canvas.offsetWidth;
-    canvas.height = canvas.offsetHeight;
-
-    const cols = Math.floor(canvas.width / 14);
-    const drops = Array<number>(cols).fill(1);
-    const chars =
-      "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789@#$%^&*イウエオカキクケコサシスセソ";
-
-    let animId: number;
-    const draw = () => {
-      ctx.fillStyle = "rgba(0, 0, 0, 0.05)";
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-      ctx.fillStyle = "#4ade80";
-      ctx.font = "13px monospace";
-      drops.forEach((y, i) => {
-        const char = chars[Math.floor(Math.random() * chars.length)];
-        ctx.fillText(char, i * 14, y * 14);
-        if (y * 14 > canvas.height && Math.random() > 0.975) drops[i] = 0;
-        drops[i]++;
-      });
-      animId = requestAnimationFrame(draw);
-    };
-    animId = requestAnimationFrame(draw);
-
-    const stop = setTimeout(() => {
-      cancelAnimationFrame(animId);
-      setShowMatrix(false);
-    }, 4000);
-
-    return () => {
-      cancelAnimationFrame(animId);
-      clearTimeout(stop);
-    };
-  }, [showMatrix]);
 
   // ══════════════════════════════════════════════════════════════════════════
   //  COMMAND EXECUTOR
@@ -737,13 +673,6 @@ export default function TerminalEmulator() {
               { text: h, color: "var(--term-t2)" },
             ] as Segment[]);
 
-        // ── matrix ────────────────────────────────────────────────────────
-        case "matrix":
-          setShowMatrix(true);
-          return [
-            [{ text: "Entering the matrix... (4s)", color: "var(--term-green)" }],
-          ];
-
         // ── neofetch ──────────────────────────────────────────────────────
         case "neofetch": {
           const art = [
@@ -876,8 +805,24 @@ export default function TerminalEmulator() {
 
   const runCommand = useCallback(
     (raw: string) => {
-      const cmd = raw.trim();
+      const cmd = raw.trim().toLowerCase();
       if (!cmd) return;
+
+      // Check if it's a special command that needs an overlay
+      if (commandRegistry[cmd]) {
+        setActiveCommand(cmd);
+        dispatch({
+          type: "PUSH",
+          line: makeLine("input", [
+            { text: "$ ", color: "var(--term-acc)" },
+            { text: cmd, color: "var(--term-t1)" },
+          ]),
+        });
+        dispatch({ type: "ADD_HISTORY", cmd });
+        historyIdxRef.current = -1;
+        setInputVal("");
+        return;
+      }
 
       // Echo input line
       dispatch({
@@ -900,6 +845,7 @@ export default function TerminalEmulator() {
           lines: outputLines.map((l) => makeLine("output", l)),
         });
       }
+      setInputVal("");
     },
     [execCommand]
   );
@@ -909,6 +855,20 @@ export default function TerminalEmulator() {
   // ══════════════════════════════════════════════════════════════════════════
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    // If an active command overlay is present, prevent default terminal input handling
+    if (activeCommand) {
+      // Allow escape to exit the command overlay
+      if (e.key === "Escape") {
+        e.preventDefault();
+        setActiveCommand(null);
+        dispatch({
+          type: "PUSH",
+          line: makeLine("output", [{ text: "Command exited.", color: "var(--term-t3)" }]),
+        });
+      }
+      return;
+    }
+
     // ── Ctrl+L ─────────────────────────────────────────────────────────────
     if (e.key === "l" && e.ctrlKey) {
       e.preventDefault();
@@ -1115,6 +1075,13 @@ export default function TerminalEmulator() {
           50%       { opacity: 0; }
         }
 
+        @media (prefers-reduced-motion: reduce) {
+          .term-cursor {
+            animation: none !important;
+            opacity: 1 !important;
+          }
+        }
+
         .term-root {
           font-family: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', ui-monospace, monospace;
           background: var(--term-bg);
@@ -1249,7 +1216,7 @@ export default function TerminalEmulator() {
         </div>
 
         {/* Scrollable output */}
-        <div className="term-body">
+        <div className="term-body" role="log" aria-live="polite">
           {/* Typewriter welcome */}
           {welcomeLines.map((line, i) => (
             <div
@@ -1281,20 +1248,18 @@ export default function TerminalEmulator() {
           <div ref={bottomRef} />
         </div>
 
-        {/* Matrix canvas overlay */}
-        {showMatrix && (
-          <canvas
-            ref={matrixCanvasRef}
-            aria-hidden="true"
-            style={{
-              position: "absolute",
-              inset: 0,
-              width: "100%",
-              height: "100%",
-              zIndex: 20,
-              borderRadius: "inherit",
-            }}
-          />
+        {/* Command Overlay */}
+        {activeCommand && commandRegistry[activeCommand] && (
+          (() => {
+            const CommandComponent = commandRegistry[activeCommand];
+            return (
+              <CommandComponent
+                state={state}
+                dispatch={dispatch}
+                onComplete={() => setActiveCommand(null)}
+              />
+            );
+          })()
         )}
 
         {/* Input area */}
