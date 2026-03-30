@@ -53,7 +53,7 @@ function NavLink({
       <AnimatePresence mode="wait">
         {active && (
           <motion.div
-            layoutId="active-indicator"
+            layoutId="active-nav-indicator"
             className="absolute left-0 w-[4px] h-5 bg-acc rounded-full"
             initial={{ opacity: 0, scale: 0.5 }}
             animate={{ opacity: 1, scale: 1 }}
@@ -91,7 +91,7 @@ export default function Sidebar() {
             exit={{ opacity: 0, scale: 0.8 }}
             onClick={() => setOpen(true)}
             aria-label="Open navigation"
-            className="md:hidden fixed top-4 left-4 z-[450] bg-bg2 border border-b1 rounded-lg p-2.5 text-t1 shadow-xl active:scale-90 transition-all hover:border-acc/50 ring-1 ring-b1/20"
+            className="md:hidden fixed top-4 left-4 z-[550] bg-bg2 border border-b1 rounded-lg p-2.5 text-t1 shadow-xl active:scale-90 transition-all hover:border-acc/50 ring-1 ring-b1/20"
           >
             <Menu size={22} />
           </motion.button>
@@ -101,7 +101,7 @@ export default function Sidebar() {
       {/* Main Sidebar Context */}
       <nav
         className={cn(
-          "sidebar",
+          "sidebar z-[600]",
           open && "open"
         )}
         role="navigation"
@@ -177,7 +177,7 @@ export default function Sidebar() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={() => setOpen(false)}
-            className="fixed inset-0 bg-black/80 z-[400] md:hidden backdrop-brightness-50"
+            className="fixed inset-0 bg-black/80 z-[500] md:hidden backdrop-brightness-50"
           />
         )}
       </AnimatePresence>
