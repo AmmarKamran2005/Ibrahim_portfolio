@@ -103,10 +103,6 @@ html, body {
   transition: opacity 0.5s ease;
 }
 
-@media (max-width: 767px) {
-  .aurora { opacity: 0.25; }
-}
-
 .aurora-blob {
   position: absolute;
   width: 60vw;
@@ -378,13 +374,6 @@ pre {
   transform: translateZ(0);
   will-change: backdrop-filter;
   transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1);
-}
-
-@media (max-width: 767px) {
-  .bento-glass {
-    -webkit-backdrop-filter: blur(8px) saturate(110%);
-    backdrop-filter: blur(8px) saturate(110%);
-  }
 }
 
 

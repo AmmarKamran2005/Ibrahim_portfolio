@@ -49,7 +49,6 @@ function NavLink({
         active ? "text-t1 font-semibold" : "text-t2 hover:text-acc hover:bg-acc/5"
       )}
     >
-      {/* Active Indicator Line (Left) */}
       <AnimatePresence mode="wait">
         {active && (
           <motion.div
@@ -154,8 +153,8 @@ export default function Sidebar() {
           </div>
         </div>
 
-        {/* Footer / Meta Data Area (Solid Background) */}
-        <div className="p-6 border-t border-b1 bg-bg2 shrink-0 antialiased">
+        {/* Footer / Meta Data Area (Optimized Glass) */}
+        <div className="p-6 border-t border-b1 bg-bg2/40 [-webkit-backdrop-filter:blur(8px)] backdrop-blur-md shrink-0 antialiased">
           <div className="text-[11px] font-mono text-t3 opacity-60 mb-5 leading-relaxed tracking-tight">
             UET Taxila · SE Sem 2
           </div>
@@ -169,7 +168,7 @@ export default function Sidebar() {
         </div>
       </nav>
 
-      {/* Backdrop for Mobile: No Blur to ensure maximum clarity on the menu itself */}
+      {/* Backdrop for Mobile: RE-ENABLED BLUR now that stacking is correct */}
       <AnimatePresence>
         {open && (
           <motion.div
@@ -177,7 +176,7 @@ export default function Sidebar() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={() => setOpen(false)}
-            className="fixed inset-0 bg-black/80 z-[500] md:hidden backdrop-brightness-50"
+            className="fixed inset-0 bg-black/60 [-webkit-backdrop-filter:blur(8px)] backdrop-blur-md z-[500] md:hidden backdrop-brightness-50"
           />
         )}
       </AnimatePresence>
