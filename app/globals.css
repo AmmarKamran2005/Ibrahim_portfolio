@@ -49,6 +49,7 @@
   --red:      #d4614a;
   --color-cta: #D9480F;
   --color-primary: #e8a020;
+  --sidebar-w: 220px;
 }
 
 /* ─── BASE ──────────────────────────────────────────────────────────── */
@@ -60,7 +61,7 @@
 
 html, body {
   max-width: 100vw;
-  overflow-x: hidden;
+  overflow-x: clip;
   background: var(--bg);
   color: var(--t2);
   -webkit-font-smoothing: antialiased;
@@ -194,7 +195,7 @@ pre {
 
 /* ─── LAYOUT ────────────────────────────────────────────────────────── */
 .sidebar {
-  width: 220px;
+  width: var(--sidebar-w);
   flex-shrink: 0;
   background: var(--bg2);
   border-right: 1px solid var(--b1);
@@ -204,6 +205,8 @@ pre {
   overflow-y: auto;
   display: flex;
   flex-direction: column;
+  z-index: 100;
+  transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .page-layout {
@@ -328,6 +331,11 @@ pre {
   .status-bar {
     display: none;
   }
+}
+
+@media (min-width: 768px) and (max-width: 1023px) {
+  :root, [data-theme="dark"] { --sidebar-w: 64px; }
+  .sidebar-label, .sidebar-title { display: none !important; }
 }
 
 /* ─── BLINKING CURSOR ───────────────────────────────────────────────── */

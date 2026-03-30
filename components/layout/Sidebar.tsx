@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
+import { m, AnimatePresence } from "framer-motion";
 import {
   Home,
   FolderOpen,
@@ -14,6 +15,7 @@ import {
   X,
   Zap,
 } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 const navItems = [
   { href: "/", label: "Home", icon: Home },
@@ -33,7 +35,7 @@ function NavLink({
 }: {
   href: string;
   label: string;
-  Icon: React.ComponentType<{ size?: number; strokeWidth?: number }>;
+  Icon: React.ElementType;
   active: boolean;
   onClick?: () => void;
 }) {
@@ -41,24 +43,39 @@ function NavLink({
     <Link
       href={href}
       onClick={onClick}
-      style={{
-        display: "flex",
-        alignItems: "center",
-        gap: "0.625rem",
-        padding: "0.5rem 0.875rem",
-        borderRadius: "6px",
-        fontSize: "0.8125rem",
-        fontFamily: "var(--font-geist-mono), monospace",
-        color: active ? "var(--color-primary)" : "var(--t2)",
-        background: active ? "var(--acc-bg)" : "transparent",
-        borderLeft: active ? "3px solid var(--color-primary)" : "3px solid transparent",
-        textDecoration: "none",
-        transition: "all 0.15s ease",
-        marginBottom: "2px",
-      }}
+      aria-current={active ? "page" : undefined}
+      className={cn(
+        "relative flex items-center gap-3 px-3.5 py-2 rounded-lg text-[13px] font-mono transition-colors group",
+        active ? "text-t1" : "text-t2 hover:text-t1"
+      )}
     >
-      <Icon size={15} strokeWidth={1.75} />
+      {/* Active Indicator (Framer Motion) */}
+      <AnimatePresence>
+        {active && (
+          <m.div
+            layoutId="sidebar-active"
+            className="absolute left-0 w-[2px] h-4 bg-acc rounded-full"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ type: "spring", stiffness: 300, damping: 30 }}
+          />
+        )}
+      </AnimatePresence>
+
+      <Icon 
+        size={16} 
+        strokeWidth={active ? 2 : 1.5} 
+        className={cn("transition-transform group-hover:scale-110", active && "text-acc")} 
+      />
       <span className="sidebar-label">{label}</span>
+
+      {/* Subtle background hover */}
+      {!active && (
+        <m.div
+          className="absolute inset-0 bg-bg3 opacity-0 group-hover:opacity-100 rounded-lg -z-10 transition-opacity"
+        />
+      )}
     </Link>
   );
 }
@@ -76,155 +93,93 @@ export default function Sidebar() {
       <button
         onClick={() => setOpen(true)}
         aria-label="Open navigation"
-        style={{
-          display: "none",
-          position: "fixed",
-          top: "0.75rem",
-          left: "0.75rem",
-          zIndex: 300,
-          background: "var(--bg3)",
-          border: "1px solid var(--b1)",
-          borderRadius: "6px",
-          padding: "0.375rem",
-          color: "var(--t1)",
-          cursor: "pointer",
-        }}
-        className="mobile-menu-btn"
+        className="md:hidden fixed top-3 left-3 z-[300] bg-bg3 border border-b1 rounded-lg p-1.5 text-t1 shadow-sm active:scale-95 transition-transform"
       >
-        <Menu size={18} />
+        <Menu size={20} />
       </button>
 
-      <style>{`
-        @media (max-width: 767px) {
-          .mobile-menu-btn { display: flex !important; }
-        }
-      `}</style>
-
-      {/* Sidebar */}
+      {/* Sidebar Navigation */}
       <nav
-        className={`sidebar${open ? " open" : ""}`}
+        className={cn(
+          "sidebar",
+          open && "open"
+        )}
         role="navigation"
         aria-label="Main navigation"
       >
-        <div
-          style={{
-            padding: "1.25rem 0.875rem 0.75rem",
-            borderBottom: "1px solid var(--b1)",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-          }}
-        >
+        {/* Header / Brand */}
+        <div className="p-5 border-b border-b1 flex items-center justify-between">
           <Link
             href="/"
-            style={{ textDecoration: "none", display: "flex", alignItems: "center", gap: "0.5rem" }}
+            className="flex items-center gap-3 no-underline group"
             onClick={() => setOpen(false)}
           >
-            <div
-              style={{
-                width: 28,
-                height: 28,
-                background: "var(--acc)",
-                borderRadius: "6px",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                flexShrink: 0,
-              }}
-            >
-              <Zap size={15} color="var(--bg)" strokeWidth={2.5} />
+            <div className="w-8 h-8 bg-acc rounded-lg flex items-center justify-center transition-transform group-hover:rotate-12">
+              <Zap size={16} className="text-bg fill-bg" strokeWidth={2.5} />
             </div>
             <div className="sidebar-title">
-              <div
-                style={{
-                  fontSize: "0.875rem",
-                  fontWeight: 600,
-                  color: "var(--t1)",
-                  fontFamily: "var(--font-archivo), sans-serif",
-                  lineHeight: 1.2,
-                }}
-              >
-                @devhms
-              </div>
-              <div style={{ fontSize: "0.6875rem", color: "var(--t3)" }}>Ibrahim Salman</div>
+              <div className="text-[14px] font-bold text-t1 leading-none tracking-tight">@devhms</div>
+              <div className="text-[11px] text-t3 mt-0.5 font-mono">Ibrahim Salman</div>
             </div>
           </Link>
+          
           {open && (
             <button
               onClick={() => setOpen(false)}
               aria-label="Close navigation"
-              style={{
-                background: "none",
-                border: "none",
-                color: "var(--t2)",
-                cursor: "pointer",
-                padding: "0.25rem",
-              }}
+              className="p-1 text-t2 hover:text-t1 transition-colors"
             >
-              <X size={18} />
+              <X size={20} />
             </button>
           )}
         </div>
 
-        <div style={{ flex: 1, padding: "0.75rem 0.5rem", overflowY: "auto" }}>
-          <div style={{ marginBottom: "0.375rem" }}>
-            <div
-              className="section-label"
-              style={{ padding: "0 0.375rem", marginBottom: "0.375rem" }}
-            >
+        {/* Links */}
+        <div className="flex-1 px-2 py-4 overflow-y-auto space-y-6">
+          <div>
+            <div className="px-3.5 mb-3 text-[10px] uppercase tracking-[0.1em] text-t3 font-mono">
               Navigation
             </div>
-            {navItems.map(({ href, label, icon: Icon }) => (
-              <NavLink
-                key={href}
-                href={href}
-                label={label}
-                Icon={Icon}
-                active={isActive(href)}
-                onClick={() => setOpen(false)}
-              />
-            ))}
+            <div className="space-y-0.5">
+              {navItems.map((item) => (
+                <NavLink
+                  key={item.href}
+                  {...item}
+                  Icon={item.icon}
+                  active={isActive(item.href)}
+                  onClick={() => setOpen(false)}
+                />
+              ))}
+            </div>
           </div>
         </div>
 
-        <div
-          style={{
-            padding: "0.75rem 0.875rem",
-            borderTop: "1px solid var(--b1)",
-            fontSize: "0.6875rem",
-            color: "var(--t3)",
-            fontFamily: "var(--font-geist-mono), monospace",
-          }}
-        >
-          <div style={{ marginBottom: "0.25rem" }}>UET Taxila · SE Sem 2</div>
-          <div style={{ color: "var(--green)", display: "flex", alignItems: "center", gap: "0.375rem" }}>
-            <span
-              style={{
-                display: "inline-block",
-                width: 6,
-                height: 6,
-                borderRadius: "50%",
-                background: "var(--green)",
-              }}
-            />
+        {/* Footer / Status */}
+        <div className="p-5 border-top border-b1 text-[11px] font-mono text-t3 space-y-2 bg-bg2/50 backdrop-blur-sm">
+          <div className="opacity-60">UET Taxila · SE Sem 2</div>
+          <div className="flex items-center gap-2 text-green font-medium">
+            <span className="relative flex h-1.5 w-1.5">
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green opacity-75"></span>
+              <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-green"></span>
+            </span>
             Open to work
           </div>
         </div>
       </nav>
 
       {/* Mobile backdrop */}
-      {open && (
-        <div
-          onClick={() => setOpen(false)}
-          aria-hidden="true"
-          style={{
-            position: "fixed",
-            inset: 0,
-            background: "rgba(0,0,0,0.6)",
-            zIndex: 199,
-          }}
-        />
-      )}
+      <AnimatePresence>
+        {open && (
+          <m.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={() => setOpen(false)}
+            aria-hidden="true"
+            className="fixed inset-0 bg-black/60 backdrop-blur-sm z-[199] md:hidden"
+          />
+        )}
+      </AnimatePresence>
     </>
   );
 }

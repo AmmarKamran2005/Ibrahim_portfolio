@@ -25,7 +25,7 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" suppressHydrationWarning data-scroll-behavior="smooth" className={`${GeistSans.variable} ${GeistMono.variable}`}>
-      <body className="overflow-x-hidden font-sans">
+      <body className="antialiased overflow-x-hidden font-sans">
         <Providers>
           <div className="grain" aria-hidden="true" />
           <div className="aurora" aria-hidden="true">
@@ -33,7 +33,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <div className="aurora-blob" />
             <div className="aurora-blob" />
           </div>
-          <div className="page-layout" style={{ position: "relative", zIndex: 1 }}>
+          <div className="page-layout">
             <Sidebar />
             <div className="page-content">
               <Topbar />
