@@ -80,12 +80,10 @@ export default function BentoGrid() {
   return (
     <div
       style={{
-        display: "grid",
-        gap: "1.5rem",
         marginTop: "3rem",
         marginBottom: "5rem",
       }}
-      className="grid-cols-1 md:grid-cols-12"
+      className="grid grid-cols-1 md:grid-cols-12 gap-6"
     >
       {/* Projects */}
       {projects.map((p) => (
