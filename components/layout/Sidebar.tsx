@@ -81,14 +81,23 @@ export default function Sidebar() {
 
   return (
     <>
-      {/* 
-        PRECISE STACKING CONTEXT ORDER:
-        1. Sidebar Container (z-600) -> ON TOP
-        2. Backdrop Overlay (z-500) -> BEHIND SIDEBAR
-        3. Trigger Button (z-40) -> AT BOTTOM 
-      */}
+      {/* Mobile Menu Trigger (Hamburger) */}
+      <AnimatePresence>
+        {!open && (
+          <motion.button
+            initial={{ opacity: 0, scale: 0.8 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.8 }}
+            onClick={() => setOpen(true)}
+            aria-label="Open navigation"
+            className="md:hidden fixed top-4 left-4 z-[550] bg-bg2 border border-b1 rounded-lg p-2.5 text-t1 shadow-xl active:scale-90 transition-all hover:border-acc/50 ring-1 ring-b1/20"
+          >
+            <Menu size={22} />
+          </motion.button>
+        )}
+      </AnimatePresence>
 
-      {/* 1. Main Sidebar Context */}
+      {/* Main Sidebar Context */}
       <nav
         className={cn(
           "sidebar z-[600]",
@@ -159,7 +168,7 @@ export default function Sidebar() {
         </div>
       </nav>
 
-      {/* 2. Backdrop for Mobile */}
+      {/* Backdrop for Mobile: RE-ENABLED BLUR now that stacking is correct */}
       <AnimatePresence>
         {open && (
           <motion.div
@@ -169,22 +178,6 @@ export default function Sidebar() {
             onClick={() => setOpen(false)}
             className="fixed inset-0 bg-black/60 [-webkit-backdrop-filter:blur(8px)] backdrop-blur-md z-[500] md:hidden backdrop-brightness-50"
           />
-        )}
-      </AnimatePresence>
-
-      {/* 3. Mobile Menu Trigger (Hamburger) - MOVED TO BOTTOM FOR ISOLATION */}
-      <AnimatePresence>
-        {!open && (
-          <motion.button
-            initial={{ opacity: 0, scale: 0.8 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 0.8 }}
-            onClick={() => setOpen(true)}
-            aria-label="Open navigation"
-            className="md:hidden fixed top-4 left-4 z-40 bg-bg2 border border-b1 rounded-lg p-2.5 text-t1 shadow-xl active:scale-90 transition-all hover:border-acc/50 ring-1 ring-b1/20"
-          >
-            <Menu size={22} />
-          </motion.button>
         )}
       </AnimatePresence>
     </>
