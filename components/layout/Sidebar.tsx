@@ -148,7 +148,7 @@ export default function Sidebar() {
         </div>
 
         {/* Footer / Meta Data Area */}
-        <div className="p-6 border-t border-b1 bg-bg2/40 backdrop-blur-md shrink-0">
+        <div className="p-5 border-t border-b1 bg-bg2/40 [-webkit-backdrop-filter:blur(8px)] backdrop-blur-md shrink-0">
           <div className="text-[11px] font-mono text-t3 opacity-50 mb-3">
             UET Taxila · SE Sem 2
           </div>
@@ -170,7 +170,7 @@ export default function Sidebar() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={() => setOpen(false)}
-            className="fixed inset-0 bg-black/60 backdrop-blur-sm z-[200] md:hidden"
+            className="fixed inset-0 bg-black/60 [-webkit-backdrop-filter:blur(4px)] backdrop-blur-sm z-[200] md:hidden"
           />
         )}
       </AnimatePresence>
