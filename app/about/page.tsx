@@ -15,7 +15,7 @@ export const ibrahim = {
   location:    "Islamabad, PK",   // UTC+5
   university:  "UET Taxila",
   semester:    2,
-  stack: ["Python","Next.js","TypeScript","LangChain","Java"],
+  stack: ["Python","Next.js","TypeScript","Tauri","OCR"],
   values: {
     philosophy: "Discipline equals freedom",
     approach:   "Ship first. Polish after.",
@@ -33,10 +33,12 @@ export default function AboutPage() {
   // Cursor and line highlight logic — no runtime string manipulation
   const highlightStyles = (
     <style>{`
-      ${HIGHLIGHTED_LINES.map(l => `pre code .sh__line:nth-child(${l}) { 
+      ${HIGHLIGHTED_LINES.map(
+        (l) => `pre code .sh__line:nth-child(${l}) { 
         background: var(--acc-bg); 
         border-left: 2px solid var(--acc); 
-      }`).join('\n')}
+      }`
+      ).join("\n")}
       /* Position cursor at the end of the last line */
       pre code .sh__line:last-child { display: inline; }
     `}</style>
@@ -101,11 +103,7 @@ export default function AboutPage() {
         <pre style={{ margin: 0, borderRadius: 0, border: "none" }}>
           <code dangerouslySetInnerHTML={{ __html: highlighted }} />
           {/* Blinking amber cursor — SIBLING SPAN, outside the dangerouslySetInnerHTML div */}
-          <span
-            className="blink-cursor"
-            aria-hidden="true"
-            style={{ marginLeft: "0.125rem" }}
-          />
+          <span className="blink-cursor" aria-hidden="true" style={{ marginLeft: "0.125rem" }} />
         </pre>
       </div>
 
@@ -135,9 +133,7 @@ export default function AboutPage() {
         <span>
           <span style={{ color: "var(--t3)" }}>timezone: </span>UTC+5 (PKT)
         </span>
-        <span style={{ color: "var(--green)" }}>
-          ● status: open-to-work
-        </span>
+        <span style={{ color: "var(--green)" }}>● status: open-to-work</span>
       </div>
     </>
   );

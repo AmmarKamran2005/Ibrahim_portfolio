@@ -4,10 +4,10 @@ export const projects: Project[] = [
   {
     id: "blast",
     title: "B.L.A.S.T.",
-    fullTitle: "Batch Linked Automated Stock Tracker",
+    fullTitle: "B.L.A.S.T. OCR Engine",
     status: "LIVE",
-    stack: ["Python", "BeautifulSoup4", "pandas", "gspread", "Google Sheets API", "OAuth2"],
-    tagline: "Multi-source PSX data ingestion → automatic Google Sheets sync",
+    stack: ["Python", "EasyOCR", "Poppler", "Streamlit", "SQLite", "ThreadPoolExecutor"],
+    tagline: "Deterministic OCR pipeline for PDF, PPTX, and images with CLI + Streamlit UI",
     href: "/projects/blast",
   },
   {
@@ -21,10 +21,10 @@ export const projects: Project[] = [
   {
     id: "zuban",
     title: "Zuban",
-    fullTitle: "زبان — Language Learning, Local-First",
+    fullTitle: "Zuban (Handy-based Offline STT)",
     status: "IN PROGRESS",
-    stack: ["Next.js 15", "TypeScript", "LangChain", "Ollama", "Tailwind CSS"],
-    tagline: "On-device LLM inference for language learning — zero API cost, privacy-first",
+    stack: ["Tauri", "Rust", "React", "TypeScript", "Whisper", "Parakeet"],
+    tagline: "Cross-platform offline speech-to-text with local models and privacy-first defaults",
     href: "/projects/zuban",
   },
   {
@@ -37,64 +37,27 @@ export const projects: Project[] = [
   },
 ];
 
-export const blastCode = `# blast.py — Batch Linked Automated Stock Tracker
-# PSX multi-source ingestion → Google Sheets sync
+export const blastCode = `# blast_ocr/main.py (simplified)
+# Navigator layer routes source type -> extraction pipeline
 
-from dataclasses import dataclass
-from bs4 import BeautifulSoup
-import pandas as pd
-import gspread, requests
-from google.oauth2.service_account import Credentials
+from pathlib import Path
+from blast_ocr.pipeline import run_pipeline
 
-SCOPES = ["https://spreadsheets.google.com/feeds",
-          "https://www.googleapis.com/auth/drive"]
+SUPPORTED = {".pdf", ".pptx", ".png", ".jpg", ".jpeg", ".bmp"}
 
-@dataclass
-class StockRow:
-    symbol: str
-    price: float
-    change: float
-    volume: int
+def process(source: str, out_dir: str | None = None) -> dict:
+    path = Path(source)
+    if not path.exists():
+        raise FileNotFoundError(f"Input not found: {path}")
 
-def fetch(url: str) -> BeautifulSoup:
-    r = requests.get(url, timeout=10)
-    r.raise_for_status()
-    return BeautifulSoup(r.text, "html.parser")
+    if path.suffix.lower() not in SUPPORTED:
+        raise ValueError(f"Unsupported format: {path.suffix}")
 
-def parse(soup: BeautifulSoup) -> list[StockRow]:
-    rows = []
-    for tr in soup.select("table.stocks tbody tr"):
-        tds = tr.find_all("td")
-        if len(tds) < 4:
-            continue
-        rows.append(StockRow(
-            symbol=tds[0].text.strip(),
-            price=float(tds[1].text.replace(",", "")),
-            change=float(tds[2].text.replace(",", "")),
-            volume=int(tds[3].text.replace(",", "")),
-        ))
-    return rows
-
-def transform(rows: list[StockRow]) -> pd.DataFrame:
-    df = pd.DataFrame([r.__dict__ for r in rows])
-    df["change_pct"] = (df["change"] / df["price"] * 100).round(2)
-    return df.sort_values("symbol")
-
-def sync_to_sheets(df: pd.DataFrame, sheet_id: str) -> None:
-    creds = Credentials.from_service_account_file(
-        "sa.json", scopes=SCOPES
-    )
-    gc = gspread.authorize(creds)
-    ws = gc.open_by_key(sheet_id).sheet1
-    ws.clear()
-    ws.update([df.columns.tolist()] + df.values.tolist())
+    return run_pipeline(path=path, out_dir=out_dir)
 
 if __name__ == "__main__":
-    soup = fetch("https://psx.com.pk/market-summary")
-    rows = parse(soup)
-    df   = transform(rows)
-    sync_to_sheets(df, sheet_id="YOUR_SHEET_ID")
-    print(f"✓ Synced {len(df)} rows to Sheets")`;
+    result = process("sample.pdf", out_dir="./outputs")
+    print(result["status"], result["artifacts"])`;
 
 export const dawnCode = `# dawn_scraper.py — Dawn News → structured JSON
 # Zero post-processing needed for NLP pipelines
@@ -149,43 +112,31 @@ if __name__ == "__main__":
         json.dump([asdict(a) for a in articles], f, ensure_ascii=False, indent=2)
     print(f"✓ Scraped {len(articles)} articles")`;
 
-export const zubanCode = `// zuban/app/api/chat/route.ts
-// Local Ollama inference — zero cloud API cost
+export const zubanCode = `// src-tauri style pseudocode: local transcription path
+// audio chunks -> VAD -> model inference -> text injection
 
-import { NextRequest, NextResponse } from "next/server";
-import { ChatOllama } from "@langchain/ollama";
-import { HumanMessage, SystemMessage } from "@langchain/core/messages";
+type ModelEngine = "whisper" | "parakeet_v3";
 
-const SYSTEM = \`You are Zuban, an adaptive Urdu language tutor.
-Assess the learner's level from their input.
-Respond in a mix of Urdu (in Roman script) and English.
-Keep explanations short. Correct gently. Encourage always.\`;
+interface TranscribeInput {
+  pcm16: Int16Array;
+  sampleRate: number;
+  engine: ModelEngine;
+}
 
-export async function POST(req: NextRequest) {
-  const { message, history } = await req.json() as {
-    message: string;
-    history: { role: "user" | "assistant"; content: string }[];
-  };
+export async function transcribe(input: TranscribeInput): Promise<string> {
+  const voiceOnly = applyVad(input.pcm16, input.sampleRate);
+  if (voiceOnly.length === 0) return "";
 
-  const model = new ChatOllama({
-    model: "llama3.2",
-    baseUrl: process.env.OLLAMA_BASE_URL ?? "http://localhost:11434",
-    temperature: 0.7,
-  });
+  if (input.engine === "parakeet_v3") {
+    return runParakeet(voiceOnly, input.sampleRate);
+  }
 
-  const msgs = [
-    new SystemMessage(SYSTEM),
-    ...history.map(h =>
-      h.role === "user"
-        ? new HumanMessage(h.content)
-        : new SystemMessage(h.content)
-    ),
-    new HumanMessage(message),
-  ];
+  return runWhisper(voiceOnly, input.sampleRate);
+}
 
-  const response = await model.invoke(msgs);
-
-  return NextResponse.json({ reply: response.content });
+function applyVad(audio: Int16Array, sr: number): Int16Array {
+  // Placeholder: Silero-style VAD trim window
+  return audio;
 }`;
 
 export const capitalCode = `// BankingSystem.java — Capital Suite

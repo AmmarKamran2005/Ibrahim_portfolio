@@ -4,50 +4,51 @@
 
 /* ─── COLOR SYSTEM ──────────────────────────────────────────────────── */
 :root {
-  --bg:       #faf8f3;
-  --bg2:      #ffffff;
-  --bg3:      #f2ede4;
-  --bg4:      #e8e0d4;
-  --b1:       #e0d8cc;
-  --b2:       #ccc0b0;
-  --t1:       #1a1814;
-  --t2:       #6b6055;
-  --t3:       #a39a8e;
-  --acc:      #0066cc;
+  --bg: #faf8f3;
+  --bg2: #ffffff;
+  --bg3: #f2ede4;
+  --bg4: #e8e0d4;
+  --b1: #e0d8cc;
+  --b2: #ccc0b0;
+  --t1: #1a1814;
+  --t2: #6b6055;
+  --t3: #a39a8e;
+  --acc: #0066cc;
   --acc-glow: rgba(0, 102, 204, 0.15);
-  --acc-bg:   rgba(0, 102, 204, 0.05);
-  --acc-b:    rgba(0, 102, 204, 0.2);
-  --green:    #15803d;
+  --acc-bg: rgba(0, 102, 204, 0.05);
+  --acc-b: rgba(0, 102, 204, 0.2);
+  --green: #15803d;
   --green-bg: rgba(21, 128, 61, 0.08);
-  --green-b:  rgba(21, 128, 61, 0.2);
-  --amber:    #b45309;
+  --green-b: rgba(21, 128, 61, 0.2);
+  --amber: #b45309;
   --amber-bg: rgba(180, 83, 9, 0.08);
-  --red:      #be123c;
-  --color-cta: #CC5500;
+  --red: #be123c;
+  --color-cta: #cc5500;
   --color-primary: #0066cc;
+  --sidebar-w: 220px;
 }
 
 [data-theme="dark"] {
-  --bg:       #151412;
-  --bg2:      #1c1a17;
-  --bg3:      #242018;
-  --bg4:      #2e2a22;
-  --b1:       #3a3530;
-  --b2:       #524d46;
-  --t1:       #f0ece4;
-  --t2:       #a09488;
-  --t3:       #5a5248;
-  --acc:      #e8a020;
+  --bg: #151412;
+  --bg2: #1c1a17;
+  --bg3: #242018;
+  --bg4: #2e2a22;
+  --b1: #3a3530;
+  --b2: #524d46;
+  --t1: #f0ece4;
+  --t2: #a09488;
+  --t3: #5a5248;
+  --acc: #e8a020;
   --acc-glow: rgba(232, 160, 32, 0.2);
-  --acc-bg:   rgba(232, 160, 32, 0.1);
-  --acc-b:    rgba(232, 160, 32, 0.3);
-  --green:    #6abf69;
+  --acc-bg: rgba(232, 160, 32, 0.1);
+  --acc-b: rgba(232, 160, 32, 0.3);
+  --green: #6abf69;
   --green-bg: rgba(106, 191, 105, 0.1);
-  --green-b:  rgba(106, 191, 105, 0.3);
-  --amber:    #d4914a;
+  --green-b: rgba(106, 191, 105, 0.3);
+  --amber: #d4914a;
   --amber-bg: rgba(212, 145, 74, 0.1);
-  --red:      #d4614a;
-  --color-cta: #D9480F;
+  --red: #d4614a;
+  --color-cta: #d9480f;
   --color-primary: #e8a020;
   --sidebar-w: 220px;
 }
@@ -59,7 +60,8 @@
   margin: 0;
 }
 
-html, body {
+html,
+body {
   max-width: 100vw;
   overflow-x: clip;
   background: var(--bg);
@@ -74,7 +76,9 @@ html, body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *, ::before, ::after {
+  *,
+  ::before,
+  ::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
@@ -87,7 +91,7 @@ html, body {
   position: fixed;
   inset: -200%;
   z-index: 50;
-  background-image: url('https://grainy-gradients.vercel.app/noise.svg');
+  background-image: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMgAAADICAYAAACtWK6eAAABhGlDQ1BJQ0MgcHJvZmlsZQAAKJF9kT1Iw0AcxV9TpSIVh3YQcchQnSyIijhqFYpQIdQKrTqYXPoFTRqSFBdHwbXg4Mdi1cHFWVcHV0EQfAFxdnBSdJES/5cUWsR4cNyPd/ced+8AoVFhmtU1Dmi6baaTCTGbWxX7XtGHCCIIIiIzK4uZnErhe19fD+D7XYxn+Z/7cwypvMWAgEg8ywzbJt4gntm2Dc77xBFWklXic+Ixky5I/Mh1xeM3zkWXBZ4ZMTPpOeIIsVjqYqWLWcnUiCeJo6qmU76Q9VjlvMVZK9dY6x/8haG8vrLMdZojSGIRS0hBhIIaSqjARoxWnRQLadpPuPiHXL9ELoVcJTByLKACBcLpg//B727N4uSElxSOA90vjvMxCvTtAs2643yMHad5AgSfgSu97a8GkPlPutnWoofA0DZwcd3WlD3gcgcYeDJkU3alIC0hXwDeT+ibsoTwK9C/5vXW2sfpA5CmrlI3wMEhMFKi7DWPd3d39/bvmVZ/PwdscnKklFZlAAAABmJLR0QA/wD/AP+gvaeTAAAACXBIWXMAAAsTAAALEwEAmpwYAAAAB3RJTUUH6AEUCgIvfGnWXgAAAB1pVFh0Q29tbWVudAAAAAAAQ3JlYXRlZCB3aXRoIEdJTVBkLmUHAAACeklEQVR42u3BMQEAAADCoPVP7WsIoAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAeAMBuAABHQAAAABJRU5ErkJggg==");
   opacity: 0.035;
   pointer-events: none;
 }
@@ -133,31 +137,61 @@ html, body {
 }
 
 /* ─── TYPOGRAPHY ────────────────────────────────────────────────────── */
-h1, h2, h3, h4, h5 {
+h1,
+h2,
+h3,
+h4,
+h5 {
   color: var(--t1);
   font-weight: 600;
   letter-spacing: -0.01em;
 }
 
 /* ─── SCROLLBAR ─────────────────────────────────────────────────────── */
-::-webkit-scrollbar { width: 6px; }
-::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
 ::-webkit-scrollbar-thumb {
   background: var(--b1);
   border-radius: 10px;
 }
-::-webkit-scrollbar-thumb:hover { background: var(--b2); }
+::-webkit-scrollbar-thumb:hover {
+  background: var(--b2);
+}
 
 /* ─── SYNTAX HIGHLIGHTING (Hand-crafted) ────────────────────────────── */
-.sh-comment     { color: var(--t3); font-style: italic; }
-.sh-keyword     { color: var(--amber); font-weight: 500; }
-.sh-string      { color: var(--green); }
-.sh-function    { color: var(--acc); }
-.sh-v-type      { color: #4ec9b0; }
-.sh-sign        { color: var(--t3); }
-.sh-property    { color: #a9c0e8; }
-.sh-entity      { color: #d4914a; }
-.sh-class       { color: #c6a6e8; }
+.sh-comment {
+  color: var(--t3);
+  font-style: italic;
+}
+.sh-keyword {
+  color: var(--amber);
+  font-weight: 500;
+}
+.sh-string {
+  color: var(--green);
+}
+.sh-function {
+  color: var(--acc);
+}
+.sh-v-type {
+  color: #4ec9b0;
+}
+.sh-sign {
+  color: var(--t3);
+}
+.sh-property {
+  color: #a9c0e8;
+}
+.sh-entity {
+  color: #d4914a;
+}
+.sh-class {
+  color: #c6a6e8;
+}
 
 pre {
   counter-reset: line;
@@ -226,7 +260,9 @@ pre {
 }
 
 @media (max-width: 767px) {
-  .page-content { margin-left: 0; }
+  .page-content {
+    margin-left: 0;
+  }
 }
 
 .main-content {
@@ -324,7 +360,9 @@ pre {
 
 /* ─── MOBILE ────────────────────────────────────────────────────────── */
 @media (max-width: 767px) {
-  .sidebar { display: none; }
+  .sidebar {
+    display: none;
+  }
   .sidebar.open {
     display: flex;
     position: fixed;
@@ -342,8 +380,14 @@ pre {
 }
 
 @media (min-width: 768px) and (max-width: 1023px) {
-  :root, [data-theme="dark"] { --sidebar-w: 64px; }
-  .sidebar-label, .sidebar-title { display: none !important; }
+  :root,
+  [data-theme="dark"] {
+    --sidebar-w: 64px;
+  }
+  .sidebar-label,
+  .sidebar-title {
+    display: none !important;
+  }
 }
 
 /* ─── BLINKING CURSOR ───────────────────────────────────────────────── */
@@ -358,8 +402,13 @@ pre {
 }
 
 @keyframes blink {
-  0%, 100% { opacity: 1; }
-  50%       { opacity: 0; }
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0;
+  }
 }
 
 /* ─── BENTO PREMIUM UTILS (2025) ─────────────────────────────────────── */
@@ -376,11 +425,12 @@ pre {
   transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1);
 }
 
-
 .bento-glass:hover {
   transform: translateY(-4px);
   border-color: var(--acc-b);
-  box-shadow: 0 20px 40px -20px rgba(0, 0, 0, 0.2), 0 0 15px var(--acc-glow);
+  box-shadow:
+    0 20px 40px -20px rgba(0, 0, 0, 0.2),
+    0 0 15px var(--acc-glow);
 }
 
 .bento-anchor {
@@ -397,3 +447,132 @@ pre {
   pointer-events: none;
 }
 
+/* ─── REUSABLE UI CLASSES ───────────────────────────────────────────── */
+.section-label {
+  font-size: 0.6875rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--t3);
+  margin-bottom: 0.75rem;
+  font-family: var(--font-geist-mono), monospace;
+}
+
+.flow-diagram {
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 0.75rem;
+  line-height: 1.9;
+  color: var(--t2);
+  background: var(--bg3);
+  border: 1px solid var(--b1);
+  border-radius: 6px;
+  padding: 1rem 1.25rem;
+  overflow-x: auto;
+  white-space: pre;
+}
+
+.callout {
+  border-left: 3px solid var(--acc);
+  background: var(--acc-bg);
+  border-radius: 0 6px 6px 0;
+  padding: 0.875rem 1rem;
+  font-size: 0.875rem;
+  line-height: 1.6;
+  color: var(--t1);
+}
+
+.callout-green {
+  border-left-color: var(--green);
+  background: var(--green-bg);
+}
+
+.tab-bar {
+  display: flex;
+  border-bottom: 1px solid var(--b1);
+  gap: 0;
+  margin-bottom: 1.5rem;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+.tab-btn {
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 0.8125rem;
+  padding: 0.625rem 1.25rem;
+  border: none;
+  background: none;
+  color: var(--t3);
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  transition:
+    color 0.2s,
+    border-color 0.2s;
+  white-space: nowrap;
+}
+
+.tab-btn:hover {
+  color: var(--t2);
+}
+
+.tab-btn.active {
+  color: var(--acc);
+  border-bottom-color: var(--acc);
+}
+
+.bento-card {
+  transition: all 200ms ease;
+}
+
+.bento-card:hover {
+  border-color: var(--acc-b) !important;
+  box-shadow:
+    0 14px 28px -20px rgba(0, 0, 0, 0.3),
+    0 0 12px var(--acc-glow) !important;
+}
+
+.haptic-copy-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 0.8125rem;
+  padding: 0.5rem 1rem;
+  border-radius: 6px;
+  border: 1px solid var(--b1);
+  background: var(--bg3);
+  color: var(--t2);
+  cursor: pointer;
+  transition:
+    border-color 0.2s,
+    background 0.2s,
+    color 0.2s;
+}
+
+.haptic-copy-btn:hover {
+  border-color: var(--b2);
+  color: var(--t1);
+}
+
+.haptic-copy-btn.copied {
+  background: var(--acc);
+  border-color: var(--acc);
+  color: var(--bg);
+}
+
+.custom-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: var(--b1) transparent;
+}
+
+.custom-scrollbar::-webkit-scrollbar {
+  width: 6px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: var(--b1);
+  border-radius: 999px;
+}

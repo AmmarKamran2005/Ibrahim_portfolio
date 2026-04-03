@@ -21,9 +21,11 @@ export default function ProjectTabs({ tabs }: ProjectTabsProps) {
         {tabs.map((tab) => (
           <button
             key={tab.id}
+            id={`tab-${tab.id}`}
             role="tab"
             aria-selected={active === tab.id}
             aria-controls={`tabpanel-${tab.id}`}
+            tabIndex={active === tab.id ? 0 : -1}
             onClick={() => setActive(tab.id)}
             className={`tab-btn${active === tab.id ? " active" : ""}`}
           >
@@ -31,17 +33,19 @@ export default function ProjectTabs({ tabs }: ProjectTabsProps) {
           </button>
         ))}
       </div>
-      {tabs.map((tab) => (
-        <div
-          key={tab.id}
-          id={`tabpanel-${tab.id}`}
-          role="tabpanel"
-          aria-labelledby={tab.id}
-          hidden={active !== tab.id}
-        >
-          {tab.content}
-        </div>
-      ))}
+      {tabs.map((tab) =>
+        active === tab.id ? (
+          <div
+            key={tab.id}
+            id={`tabpanel-${tab.id}`}
+            role="tabpanel"
+            aria-labelledby={`tab-${tab.id}`}
+            tabIndex={0}
+          >
+            {tab.content}
+          </div>
+        ) : null
+      )}
     </div>
   );
 }

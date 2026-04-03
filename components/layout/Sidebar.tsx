@@ -3,18 +3,8 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import {
-  Home,
-  FolderOpen,
-  User,
-  Wrench,
-  Terminal,
-  Mail,
-  Menu,
-  X,
-  Zap,
-} from "lucide-react";
+import { m, AnimatePresence } from "framer-motion";
+import { Home, FolderOpen, User, Wrench, Terminal, Mail, Menu, X, Zap } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const navItems = [
@@ -51,7 +41,7 @@ function NavLink({
     >
       <AnimatePresence mode="wait">
         {active && (
-          <motion.div
+          <m.div
             layoutId="active-nav-indicator"
             className="absolute left-0 w-[4px] h-5 bg-acc rounded-full"
             initial={{ opacity: 0, scale: 0.5 }}
@@ -62,10 +52,10 @@ function NavLink({
         )}
       </AnimatePresence>
 
-      <Icon 
-        size={16} 
-        strokeWidth={active ? 2.5 : 1.75} 
-        className={cn("transition-colors shrink-0", active ? "text-acc" : "group-hover:text-acc")} 
+      <Icon
+        size={16}
+        strokeWidth={active ? 2.5 : 1.75}
+        className={cn("transition-colors shrink-0", active ? "text-acc" : "group-hover:text-acc")}
       />
       <span className="sidebar-label flex-1 truncate">{label}</span>
     </Link>
@@ -76,15 +66,14 @@ export default function Sidebar() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
 
-  const isActive = (href: string) =>
-    href === "/" ? pathname === "/" : pathname.startsWith(href);
+  const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
 
   return (
     <>
       {/* Mobile Menu Trigger (Hamburger) */}
       <AnimatePresence>
         {!open && (
-          <motion.button
+          <m.button
             initial={{ opacity: 0, scale: 0.8 }}
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 0.8 }}
@@ -93,16 +82,13 @@ export default function Sidebar() {
             className="md:hidden fixed top-4 left-4 z-[550] bg-bg2 border border-b1 rounded-lg p-2.5 text-t1 shadow-xl active:scale-90 transition-all hover:border-acc/50 ring-1 ring-b1/20"
           >
             <Menu size={22} />
-          </motion.button>
+          </m.button>
         )}
       </AnimatePresence>
 
       {/* Main Sidebar Context */}
       <nav
-        className={cn(
-          "sidebar z-[600]",
-          open && "open"
-        )}
+        className={cn("sidebar z-[600]", open && "open")}
         role="navigation"
         aria-label="Main navigation"
       >
@@ -117,11 +103,15 @@ export default function Sidebar() {
               <Zap size={18} className="text-bg fill-bg" strokeWidth={2.5} />
             </div>
             <div className="sidebar-title flex flex-col">
-              <span className="text-[15px] font-bold text-t1 tracking-tight leading-none group-hover:text-acc transition-colors">@devhms</span>
-              <span className="text-[10px] text-t3 mt-1.5 font-mono uppercase tracking-[0.2em] opacity-40">Ibrahim Salman</span>
+              <span className="text-[15px] font-bold text-t1 tracking-tight leading-none group-hover:text-acc transition-colors">
+                @devhms
+              </span>
+              <span className="text-[10px] text-t3 mt-1.5 font-mono uppercase tracking-[0.2em] opacity-40">
+                Ibrahim Salman
+              </span>
             </div>
           </Link>
-          
+
           {open && (
             <button
               onClick={() => setOpen(false)}
@@ -171,7 +161,7 @@ export default function Sidebar() {
       {/* Backdrop for Mobile: RE-ENABLED BLUR now that stacking is correct */}
       <AnimatePresence>
         {open && (
-          <motion.div
+          <m.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}

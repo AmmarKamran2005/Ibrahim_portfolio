@@ -5,7 +5,8 @@ import { projects } from "@/lib/projects";
 
 export const metadata: Metadata = {
   title: "Projects",
-  description: "Real Python and TypeScript projects by Ibrahim Salman — scraping, data pipelines, and local LLM tools.",
+  description:
+    "Real Python and TypeScript projects by Ibrahim Salman — OCR systems, automation pipelines, and local-first tooling.",
 };
 
 export default function ProjectsPage() {
@@ -74,7 +75,14 @@ export default function ProjectsPage() {
               </div>
               <Badge status={p.status} />
             </div>
-            <p style={{ fontSize: "0.875rem", color: "var(--t2)", lineHeight: 1.6, margin: "0 0 0.75rem" }}>
+            <p
+              style={{
+                fontSize: "0.875rem",
+                color: "var(--t2)",
+                lineHeight: 1.6,
+                margin: "0 0 0.75rem",
+              }}
+            >
               {p.tagline}
             </p>
             <div style={{ display: "flex", flexWrap: "wrap", gap: "0.375rem" }}>

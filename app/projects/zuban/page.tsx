@@ -7,49 +7,55 @@ import { zubanCode } from "@/lib/projects";
 
 export const metadata: Metadata = {
   title: "Zuban",
-  description: "Local-first language learning with on-device LLM inference via Ollama — zero API cost, privacy-first.",
+  description:
+    "Zuban repository currently tracks an offline speech-to-text desktop app (Handy-based) built with Tauri + Rust + React.",
 };
 
 const overview = (
   <div style={{ display: "flex", flexDirection: "column", gap: "1.75rem" }}>
     <div>
       <div className="section-label">Problem</div>
-      <p style={{ fontWeight: 700, color: "var(--t1)", margin: "0 0 0.5rem", fontSize: "0.9375rem" }}>
-        Every language learning app that uses LLMs routes your conversations through a cloud API — you pay per
-        token, and your data leaves your device.
+      <p
+        style={{ fontWeight: 700, color: "var(--t1)", margin: "0 0 0.5rem", fontSize: "0.9375rem" }}
+      >
+        The current Zuban repository is not a chat tutor stack; it is an offline speech-to-text app
+        codebase focused on private transcription across desktop platforms.
       </p>
       <p style={{ color: "var(--t2)", fontSize: "0.875rem", lineHeight: 1.7, margin: 0 }}>
-        For learners in Pakistan and other regions with variable internet and real privacy concerns, this model is a
-        barrier. زبان (Zuban — Urdu for &quot;tongue&quot;) eliminates it by running inference entirely on-device.
+        It follows the Handy architecture: local recording, VAD-based silence filtering, and model
+        inference without sending audio to cloud APIs. This keeps privacy guarantees strong and
+        costs predictable.
       </p>
     </div>
 
     <div>
       <div className="section-label">Architecture</div>
       <Callout label="Key Decision">
-        Ollama for local inference — not a fine-tuned model, not a serverless edge function.
-        The user&apos;s data never touches a third-party server. Per-token cost: zero. Latency: local network only.
+        Kept the transcription path local-first: Tauri desktop shell, Rust backend for system/audio
+        integration, and selectable model engines (Whisper and Parakeet).
       </Callout>
       <div className="flow-diagram" style={{ marginTop: "0.875rem" }}>
-        {`User message
-  └─→ Next.js API route
-      └─→ LangChain ChatOllama
-          └─→ Ollama (localhost:11434)
-              └─→ llama3.2 (on-device)
-                  └─→ Adaptive Urdu/English response
-                      └─→ Streamed back to UI`}
+        {`Global shortcut
+  └─→ Start/stop local recording
+      └─→ VAD trims non-speech segments
+          └─→ Whisper or Parakeet inference
+              └─→ Transcribed text
+                  └─→ Paste/insert into active text field`}
       </div>
     </div>
 
     <div>
       <div className="section-label">Impact / Learnings</div>
-      <p style={{ color: "var(--t2)", fontSize: "0.875rem", lineHeight: 1.7, margin: "0 0 0.5rem" }}>
-        Ongoing. Already proven that llama3.2 handles Roman Urdu reasonably well without fine-tuning — the
-        system prompt alone is enough to get useful adaptive tutoring responses.
+      <p
+        style={{ color: "var(--t2)", fontSize: "0.875rem", lineHeight: 1.7, margin: "0 0 0.5rem" }}
+      >
+        The recent commit stream is strongly focused on transcription benchmarking and CPU
+        efficiency, including faster-whisper evaluation paths and compute-type tuning.
       </p>
       <p style={{ color: "var(--t3)", fontSize: "0.875rem", lineHeight: 1.6, margin: 0 }}>
-        Would add streaming responses (ReadableStream) next — currently waits for the full generation, which
-        makes shorter exercises feel slow.
+        This page intentionally reflects repository reality to avoid resume drift. If a separate
+        tutor product exists, it should be linked as a distinct repo with its own architecture and
+        metrics.
       </p>
     </div>
   </div>
@@ -60,28 +66,28 @@ const architecture = (
     <div>
       <div className="section-label">Stack</div>
       <div className="flow-diagram">
-        {`Frontend:   Next.js 15 App Router + Tailwind CSS
-API:        /api/chat  (Next.js Route Handler)
-LLM Client: LangChain ChatOllama
-Runtime:    Ollama 0.x — llama3.2:3b or 8b
-Env:        OLLAMA_BASE_URL (default: localhost:11434)`}
+        {`Frontend:   React + TypeScript + Tailwind (desktop settings UI)
+Shell:      Tauri app (cross-platform desktop)
+Backend:    Rust for audio/system integration
+Models:     Whisper family + Parakeet V3 option
+Input:      Global shortcuts + push-to-talk mode`}
       </div>
     </div>
     <div>
-      <div className="section-label">System Prompt Strategy</div>
+      <div className="section-label">Current Workstream</div>
       <div className="flow-diagram">
-        {`Role:     Adaptive Urdu tutor
-Language: Mix of Roman Urdu + English
-Behavior: Assess level from first message
-           Correct gently, always encourage
-           Keep responses short (tutoring pace)
-No fine-tuning needed — prompt engineering only.`}
+        {`Recent commits in this repo center on:
+- WER evaluation script fixes and synthetic test modes
+- UTF-8 handling for Urdu outputs
+- CPU-optimized benchmark paths (faster-whisper, int8 options)
+
+Direction: improve offline STT quality and deployability.`}
       </div>
     </div>
   </div>
 );
 
-const code = <CodeBlock code={zubanCode} filename="app/api/chat/route.ts" />;
+const code = <CodeBlock code={zubanCode} filename="src-tauri/transcribe.ts" />;
 
 export default function ZubanPage() {
   return (
@@ -108,7 +114,9 @@ export default function ZubanPage() {
           >
             Zuban
           </h1>
-          <div style={{ fontSize: "0.8125rem", color: "var(--t3)" }}>زبان — Language Learning, Local-First</div>
+          <div style={{ fontSize: "0.8125rem", color: "var(--t3)" }}>
+            Offline Speech-to-Text (Handy-based repo)
+          </div>
         </div>
         <Badge status="IN PROGRESS" />
       </div>

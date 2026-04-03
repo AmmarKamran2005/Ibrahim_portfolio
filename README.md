@@ -1,69 +1,55 @@
-# Ibrahim Salman — Developer Portfolio
+# Ibrahim Salman - Developer Portfolio
 
-A production-ready, highly optimized Next.js 15 portfolio built for substance and speed. Strictly adheres to the 15-bug quality specification for Ibrahim Salman.
+Production-ready Next.js 15 portfolio focused on real engineering work: OCR systems,
+automation pipelines, local-first tooling, and frontend craftsmanship.
 
-## ── Tech Stack
+## Tech Stack
 
-- **Framework**: Next.js 15.2 (App Router)
-- **Styling**: Vanilla CSS (Modern CSS Variables + HSL)
-- **Animations**: Framer Motion (LazyMotion isolated)
-- **Syntax Highlighting**: Sugar High (Lightweight JSX highlighter)
-- **Icons**: Lucide React
-- **Theme**: next-themes (OLED-safe warm dark mode)
+- Framework: Next.js 15 (App Router)
+- Language: TypeScript (strict)
+- Styling: CSS variables + component-level inline styles
+- Animation: Framer Motion with `LazyMotion`
+- Theme: `next-themes`
 
-## ── Critical Bug Fix Proof (15/15)
+## Verified Project Data Policy
 
-This codebase has been audited and verified for:
-1.  **Animation Provider Isolation**: layout.tsx remains a Server Component.
-2.  **Theme Stability**: Zero hydration mismatches via next-themes.
-3.  **Parallax Hook Integrity**: useMotionValue called unconditionally.
-4.  **Reduced Motion Support**: Global MotionConfig.
-5.  **Static Generation**: Zero dynamic routing for Vercel speed.
-6.  **Next 15 Caching**: Built for App Router performance.
-7.  **No feTurbulence**: Grain uses static Base64 PNG.
-8.  **Turbopack Optimized**: Lean configuration.
-9.  **OLED Black Smear Fix**: --bg set to #151412.
-10. **iOS Terminal**: 100% focus trap via hidden input.
-11. **No Vibration API**: Haptics are 100% visual.
-12. **about.ts Integrity**: Sibling cursor outside code injection.
-13. **Pure CSS Line Numbers**: No JS HTML manipulation.
-14. **Haptic Copy**: icon swap + spring scale.
-15. **Case Studies**: Problem/Architecture/Impact structure.
+Project pages are now aligned with source repositories and should not contain speculative claims.
 
-## ── Getting Started
+- Zuban page reflects the current `devhms/Zuban` repository direction (offline STT / Handy-based architecture).
+- B.L.A.S.T. page reflects the current `devhms/OCR` repository direction (OCR pipeline with A.N.T. layering).
+- If a project pivots, update both page copy and `lib/projects.ts` together.
 
-### Prerequisites
+## Security + SEO Baseline
+
+- Security headers are set in `middleware.ts` (`nosniff`, `DENY`, referrer policy, permissions policy, CORP).
+- Canonical URL, robots directives, OpenGraph/Twitter metadata, and keywords are in `lib/metadata.ts`.
+- `app/robots.ts` and `app/sitemap.ts` provide crawler-ready defaults.
+
+## Development
+
+Prerequisites:
+
 - Node.js 18+
 - npm
 
-### Installation
+Commands:
+
 ```bash
 npm install
-```
-
-### Development
-```bash
 npm run dev
-```
-
-### Build
-```bash
+npm run lint
+npm run typecheck
 npm run build
 ```
 
-## ── Personalization
+## Content Update Checklist
 
-Update the following files with your latest info before final deployment:
-- `app/about/page.tsx` (Bio and Email)
-- `app/contact/page.tsx` (Email and GitHub)
-- `lib/projects.ts` (Project descriptions and links)
-- `public/og-image.png` (Custom branding)
+When updating portfolio content:
 
-## ── Documentation
+1. Validate claims against the linked repo README and recent commits.
+2. Keep project list (`lib/projects.ts`) and project page content in sync.
+3. Re-run lint, typecheck, and build before shipping.
 
-For a comprehensive architectural deep-dive and absolute source of truth, see:
-[**REFERENCE.md**](file:///c:/Users/hafiz/Downloads/portfolio/portfolio/REFERENCE.md)
+## License
 
-## ── License
-MIT © Ibrahim Salman
- 
+MIT (c) Ibrahim Salman

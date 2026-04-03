@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
 import { TerminalState, TerminalAction, TerminalLine as Line, TerminalSegment as Segment } from "@/types";
 import { commandRegistry } from "./commands/registry";
+import { handlers, CommandContext } from "./commands/handlers";
 
 type OutputLine = string | Segment[];
 // ─────────────────────────────────────────────────────────────────────────────
@@ -285,6 +286,7 @@ export default function TerminalEmulator() {
   const [activeCommand, setActiveCommand] = useState<string | null>(null);
   const konamiBuf = useRef<string[]>([]);
   const historyIdxRef = useRef(-1);
+  const [ariaText, setAriaText] = useState("");
 
   // Layer 3: Touch-Delta Discriminator Refs
   const touchStartRef = useRef<{ y: number; time: number } | null>(null);
@@ -311,16 +313,32 @@ export default function TerminalEmulator() {
     }
   }, []);
 
-  // ── localStorage: persist on change ──────────────────────────────────────
+  // ── localStorage: persist on change (Layer 9: Idle-Buffered) ──────────────
   useEffect(() => {
     if (state.history.length === 0) return;
-    try {
-      localStorage.setItem(
-        "terminal-history",
-        JSON.stringify(state.history.slice(0, MAX_HISTORY))
-      );
-    } catch {
-      /* noop */
+
+    const persist = () => {
+      try {
+        localStorage.setItem(
+          "terminal-history",
+          JSON.stringify(state.history.slice(0, MAX_HISTORY))
+        );
+      } catch {
+        /* noop */
+      }
+    };
+
+    if (typeof window !== "undefined" && "requestIdleCallback" in window) {
+      // Use requestIdleCallback to defer heavy JSON.stringify and IO 
+      // until the main thread is free. This preserves high INP scores.
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const handle = (window as any).requestIdleCallback(persist, { timeout: 2000 });
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      return () => (window as any).cancelIdleCallback(handle);
+    } else {
+      // Robust fallback for legacy environments
+      const timer = setTimeout(persist, 1000);
+      return () => clearTimeout(timer);
     }
   }, [state.history]);
 
@@ -369,6 +387,22 @@ export default function TerminalEmulator() {
     return () => input.removeEventListener("focusout", onFocusOut);
   }, []);
 
+  // Layer 7: ARIA Flush Pattern logic
+  useEffect(() => {
+    const lastLine = state.lines[state.lines.length - 1];
+    if (!lastLine) return;
+
+    const text = lastLine.segments.map((s) => s.text).join("");
+
+    // Wiping the text first forces screen readers to recognize a change 
+    // even if the new text is identical to the old text.
+    setAriaText("");
+    const rafId = requestAnimationFrame(() => {
+      setAriaText(text);
+    });
+    return () => cancelAnimationFrame(rafId);
+  }, [state.lines]);
+
   // ── Konami Code ───────────────────────────────────────────────────────────
   const KONAMI = [
     "ArrowUp","ArrowUp","ArrowDown","ArrowDown",
@@ -404,399 +438,50 @@ export default function TerminalEmulator() {
 
   const execCommand = useCallback(
     (raw: string): OutputLine[] => {
-      const cmd = raw.trim().toLowerCase();
+      const parts = raw.trim().toLowerCase().split(/\s+/);
+      const cmd = parts[0];
+      const args = parts.slice(1);
+      const fullStr = raw.trim().toLowerCase();
 
-      // ── sudo ──────────────────────────────────────────────────────────────
-      if (cmd.startsWith("sudo")) {
-        return [
-          [{ text: "ibrahim is not in the sudoers file.", color: "var(--term-red)" }],
-          [{ text: "This incident will not be reported. (relax — it's a portfolio)", color: "var(--term-t3)" }],
-        ];
+      const context: CommandContext = {
+        sysInfo,
+        history: state.history,
+        router,
+        setTheme,
+        dispatch,
+      };
+
+      // 1. Check for exact matches (e.g. "ls projects/", "git log --oneline -5")
+      if (handlers[fullStr]) {
+        return handlers[fullStr]([], context);
       }
 
-      // ── open <page> ───────────────────────────────────────────────────────
-      const openMatch = cmd.match(/^open\s+(\S+)$/);
-      if (openMatch) {
-        const target = openMatch[1];
-        const routes: Record<string, string> = {
-          blast: "/projects/blast",
-          dawn: "/projects/dawn",
-          zuban: "/projects/zuban",
-          capital: "/projects/capital",
-          projects: "/projects",
-          about: "/about",
-          contact: "/contact",
-          uses: "/uses",
-          home: "/",
-        };
-        if (routes[target]) {
-          setTimeout(() => router.push(routes[target]), 600);
-          return [
-            [
-              { text: "→ navigating to ", color: "var(--term-t3)" },
-              { text: routes[target], color: "var(--term-acc)" },
-            ],
-          ];
+      // 2. Check for base command matches (e.g. "ls", "open", "theme")
+      if (handlers[cmd]) {
+        return handlers[cmd](args, context);
+      }
+
+      // 3. Fallback: handle cat case sensitivity or aliases if needed
+      if (cmd === "cat" && args[0]) {
+        const file = args[0].toLowerCase();
+        if (handlers[`cat ${file}`]) {
+          return handlers[`cat ${file}`]([], context);
         }
-        return [
-          [
-            {
-              text: `open: unknown page '${target}'. Try: blast dawn zuban capital about contact uses`,
-              color: "var(--term-red)",
-            },
-          ],
-        ];
       }
 
-      // ── theme ─────────────────────────────────────────────────────────────
-      const themeMatch = cmd.match(/^theme\s+(dark|light|system)$/);
-      if (themeMatch) {
-        const mode = themeMatch[1];
-        setTheme(mode);
-        return [
-          [
-            { text: "theme set to: ", color: "var(--term-t3)" },
-            { text: mode, color: "var(--term-acc)" },
-          ],
-        ];
-      }
-      if (cmd === "theme") {
-        return [
-          [
-            { text: "usage: ", color: "var(--term-t3)" },
-            { text: "theme dark|light|system", color: "var(--term-t2)" },
-          ],
-        ];
-      }
-
-      switch (cmd) {
-        // ── clear ─────────────────────────────────────────────────────────
-        case "clear":
-          dispatch({ type: "CLEAR" });
-          return [];
-
-        // ── help ──────────────────────────────────────────────────────────
-        case "help":
-          return [
-            [{ text: "Available commands", color: "var(--term-t1)" }],
-            [{ text: "─────────────────────────────────────────────", color: "var(--term-t3)" }],
-            [
-              { text: "  whoami          ", color: "var(--term-acc)" },
-              { text: "who is this person", color: "var(--term-t2)" },
-            ],
-            [
-              { text: "  ls              ", color: "var(--term-acc)" },
-              { text: "list sections", color: "var(--term-t2)" },
-            ],
-            [
-              { text: "  ls projects/    ", color: "var(--term-acc)" },
-              { text: "list all projects", color: "var(--term-t2)" },
-            ],
-            [
-              { text: "  skills          ", color: "var(--term-acc)" },
-              { text: "proficiency bars", color: "var(--term-t2)" },
-            ],
-            [
-              { text: "  neofetch        ", color: "var(--term-acc)" },
-              { text: "system info card", color: "var(--term-t2)" },
-            ],
-            [
-              { text: "  git log         ", color: "var(--term-acc)" },
-              { text: "recent commits", color: "var(--term-t2)" },
-            ],
-            [
-              { text: "  cat README.md   ", color: "var(--term-acc)" },
-              { text: "read the README", color: "var(--term-t2)" },
-            ],
-            [
-              { text: "  cat contact.txt ", color: "var(--term-acc)" },
-              { text: "contact details", color: "var(--term-t2)" },
-            ],
-            [
-              { text: "  open <page>     ", color: "var(--term-acc)" },
-              { text: "navigate to a page", color: "var(--term-t2)" },
-            ],
-            [
-              { text: "  theme <mode>    ", color: "var(--term-acc)" },
-              { text: "dark | light | system", color: "var(--term-t2)" },
-            ],
-            [
-              { text: "  matrix          ", color: "var(--term-acc)" },
-              { text: "enter the matrix animation", color: "var(--term-t2)" },
-            ],
-            [
-              { text: "  date            ", color: "var(--term-acc)" },
-              { text: "current date/time", color: "var(--term-t2)" },
-            ],
-            [
-              { text: "  history         ", color: "var(--term-acc)" },
-              { text: "command history", color: "var(--term-t2)" },
-            ],
-            [
-              { text: "  pwd             ", color: "var(--term-acc)" },
-              { text: "print working dir", color: "var(--term-t2)" },
-            ],
-            [
-              { text: "  clear           ", color: "var(--term-acc)" },
-              { text: "clear the screen", color: "var(--term-t2)" },
-            ],
-            [{ text: "" }],
-            [
-              { text: "  Ctrl+L ", color: "var(--term-amber)" },
-              { text: "clear · ", color: "var(--term-t3)" },
-              { text: "Ctrl+C ", color: "var(--term-amber)" },
-              { text: "cancel", color: "var(--term-t3)" },
-            ],
-            [
-              { text: "  Ctrl+R ", color: "var(--term-amber)" },
-              { text: "search · ", color: "var(--term-t3)" },
-              { text: "Tab ", color: "var(--term-amber)" },
-              { text: "autocomplete", color: "var(--term-t3)" },
-            ],
-          ];
-
-        // ── whoami ────────────────────────────────────────────────────────
-        case "whoami":
-          return [
-            [
-              { text: "Ibrahim Salman", color: "var(--term-t1)" },
-              { text: " — CS student & builder", color: "var(--term-t2)" },
-            ],
-            [{ text: "  UET Taxila · Semester 2 of 8 · Islamabad, PK", color: "var(--term-t3)" }],
-            [{ text: "  Python · Next.js · TypeScript · LangChain · Java", color: "var(--term-t2)" }],
-            [{ text: "  Currently: open to internships & collaborations", color: "var(--term-green)" }],
-          ];
-
-        // ── ls ────────────────────────────────────────────────────────────
-        case "ls":
-          return [
-            [
-              { text: "about/  ", color: "var(--term-acc)" },
-              { text: "projects/  ", color: "var(--term-acc)" },
-              { text: "contact/  ", color: "var(--term-acc)" },
-              { text: "uses/  ", color: "var(--term-acc)" },
-              { text: "README.md  ", color: "var(--term-t2)" },
-            ],
-          ];
-
-        // ── ls projects/ ──────────────────────────────────────────────────
-        case "ls projects/":
-          return [
-            [
-              { text: "blast/  ", color: "var(--term-acc)" },
-              { text: "dawn/  ", color: "var(--term-acc)" },
-              { text: "zuban/  ", color: "var(--term-acc)" },
-              { text: "capital/", color: "var(--term-acc)" },
-            ],
-            [{ text: "  Use `open <name>` to navigate to any project.", color: "var(--term-t3)" }],
-          ];
-
-        // ── git log ───────────────────────────────────────────────────────
-        case "git log --oneline -5":
-          return [
-            [
-              { text: "a4f2c1e", color: "var(--term-amber)" },
-              { text: " feat: add ollama streaming to zuban chat", color: "var(--term-t2)" },
-            ],
-            [
-              { text: "9b3d7f0", color: "var(--term-amber)" },
-              { text: " fix: normalise PSX decimal separators in BLAST parser", color: "var(--term-t2)" },
-            ],
-            [
-              { text: "e8c1a44", color: "var(--term-amber)" },
-              { text: " feat: capital budgeting NPV/IRR calculator", color: "var(--term-t2)" },
-            ],
-            [
-              { text: "7d9f2b3", color: "var(--term-amber)" },
-              { text: " chore: migrate portfolio to App Router", color: "var(--term-t2)" },
-            ],
-            [
-              { text: "3f6a8c2", color: "var(--term-amber)" },
-              { text: " feat: terminal emulator with typewriter boot", color: "var(--term-t2)" },
-            ],
-          ];
-
-        // ── cat README.md ─────────────────────────────────────────────────
-        case "cat readme.md":
-          return [
-            [{ text: "# Ibrahim Salman", color: "var(--term-t1)" }],
-            [{ text: "" }],
-            [{ text: "CS student at UET Taxila building things that matter.", color: "var(--term-t2)" }],
-            [{ text: "Focused on AI/ML tooling, full-stack web apps, and", color: "var(--term-t2)" }],
-            [{ text: "financial data systems.", color: "var(--term-t2)" }],
-            [{ text: "" }],
-            [
-              { text: "→ ", color: "var(--term-acc)" },
-              { text: "github.com/devhms", color: "var(--term-t2)" },
-            ],
-            [
-              { text: "→ ", color: "var(--term-acc)" },
-              { text: "ibrahim.pk848@gmail.com", color: "var(--term-t2)" },
-            ],
-          ];
-
-        // ── cat contact.txt ───────────────────────────────────────────────
-        case "cat contact.txt":
-          return [
-            [{ text: "Contact", color: "var(--term-t1)" }],
-            [{ text: "────────────────────────────────────", color: "var(--term-t3)" }],
-            [
-              { text: "  email:    ", color: "var(--term-t3)" },
-              { text: "ibrahim.pk848@gmail.com", color: "var(--term-acc)" },
-            ],
-            [
-              { text: "  github:   ", color: "var(--term-t3)" },
-              { text: "github.com/devhms", color: "var(--term-acc)" },
-            ],
-            [
-              { text: "  location: ", color: "var(--term-t3)" },
-              { text: "Islamabad, PK · UTC+5", color: "var(--term-t2)" },
-            ],
-          ];
-
-        // ── pwd ───────────────────────────────────────────────────────────
-        case "pwd":
-          return [[{ text: "/home/ibrahim/portfolio", color: "var(--term-t2)" }]];
-
-        // ── date ──────────────────────────────────────────────────────────
-        case "date":
-          return [[{ text: new Date().toString(), color: "var(--term-t2)" }]];
-
-        // ── history ───────────────────────────────────────────────────────
-        case "history":
-          if (state.history.length === 0)
-            return [[{ text: "No history yet.", color: "var(--term-t3)" }]];
-          return state.history
-            .slice(0, 20)
-            .map((h, i) => [
-              { text: `  ${String(i + 1).padStart(3, " ")}  `, color: "var(--term-t3)" },
-              { text: h, color: "var(--term-t2)" },
-            ] as Segment[]);
-
-        // ── neofetch ──────────────────────────────────────────────────────
-        case "neofetch": {
-          const art = [
-            "  ██╗██████╗ ██████╗  █████╗ ██╗  ██╗██╗███╗   ███╗",
-            "  ██║██╔══██╗██╔══██╗██╔══██╗██║  ██║██║████╗ ████║",
-            "  ██║██████╔╝██████╔╝███████║███████║██║██╔████╔██║",
-            "  ██║██╔══██╗██╔══██╗██╔══██║██╔══██║██║██║╚██╔╝██║",
-            "  ██║██████╔╝██║  ██║██║  ██║██║  ██║██║██║ ╚═╝ ██║",
-            "  ╚═╝╚═════╝ ╚═╝  ╚═╝╚═╝  ╚═╝╚═╝  ╚═╝╚═╝╚═╝     ╚═╝",
-          ];
-          const artColors = [
-            "var(--term-acc)", "var(--term-acc)", "var(--term-acc)",
-            "var(--term-amber)", "var(--term-amber)", "var(--term-t3)",
-          ];
-          return [
-            ...art.map((line, i) => [{ text: line, color: artColors[i] }] as Segment[]),
-            [{ text: "" }],
-            [
-              { text: "  user@", color: "var(--term-t3)" },
-              { text: "devhms", color: "var(--term-acc)" },
-            ],
-            [{ text: "  ─────────────────────────────────────", color: "var(--term-t3)" }],
-            [
-              { text: "  name:       ", color: "var(--term-t3)" },
-              { text: "Ibrahim Salman", color: "var(--term-t1)" },
-            ],
-            [
-              { text: "  handle:     ", color: "var(--term-t3)" },
-              { text: "@devhms", color: "var(--term-acc)" },
-            ],
-            [
-              { text: "  uni:        ", color: "var(--term-t3)" },
-              { text: "UET Taxila · Semester 2 of 8", color: "var(--term-t2)" },
-            ],
-            [
-              { text: "  location:   ", color: "var(--term-t3)" },
-              { text: "Islamabad, PK · UTC+5", color: "var(--term-t2)" },
-            ],
-            [
-              { text: "  status:     ", color: "var(--term-t3)" },
-              { text: "● open-to-work", color: "var(--term-green)" },
-            ],
-            [
-              { text: "  stack:      ", color: "var(--term-t3)" },
-              { text: "Python · Next.js · TS · LangChain · Java", color: "var(--term-t2)" },
-            ],
-            [
-              { text: "  cpu:        ", color: "var(--term-t3)" },
-              { text: sysInfo.cores ? `${sysInfo.cores} cores` : "unknown", color: "var(--term-t2)" },
-            ],
-            [
-              { text: "  memory:     ", color: "var(--term-t3)" },
-              { text: sysInfo.memory, color: "var(--term-t2)" },
-            ],
-            [
-              { text: "  resolution: ", color: "var(--term-t3)" },
-              { text: sysInfo.resolution, color: "var(--term-t2)" },
-            ],
-            [
-              { text: "  timezone:   ", color: "var(--term-t3)" },
-              { text: sysInfo.timezone, color: "var(--term-t2)" },
-            ],
-            [
-              { text: "  os:         ", color: "var(--term-t3)" },
-              { text: sysInfo.platform, color: "var(--term-t2)" },
-            ],
-            [
-              { text: "  browser:    ", color: "var(--term-t3)" },
-              { text: sysInfo.browser, color: "var(--term-t2)" },
-            ],
-            [{ text: "" }],
-            [
-              { text: "  " },
-              { text: "██", color: "#ff5f57" },
-              { text: "██", color: "#febc2e" },
-              { text: "██", color: "#28c840" },
-              { text: "██", color: "var(--term-acc)" },
-              { text: "██", color: "var(--term-green)" },
-              { text: "██", color: "var(--term-amber)" },
-              { text: "██", color: "var(--term-t2)" },
-              { text: "██", color: "var(--term-t1)" },
-            ],
-          ];
-        }
-
-        // ── skills ────────────────────────────────────────────────────────
-        case "skills": {
-          const items = [
-            { name: "Python",     pct: 85 },
-            { name: "Next.js",    pct: 75 },
-            { name: "TypeScript", pct: 70 },
-            { name: "Java",       pct: 65 },
-            { name: "LangChain",  pct: 60 },
-          ];
-          return [
-            [{ text: "Skills", color: "var(--term-t1)" }],
-            [{ text: "────────────────────────────────────────────", color: "var(--term-t3)" }],
-            ...items.map(({ name, pct }) => {
-              const filled = Math.round(pct / 5);
-              const bar = "█".repeat(filled) + "░".repeat(20 - filled);
-              return [
-                { text: `  ${name.padEnd(12)}`, color: "var(--term-t3)" },
-                { text: bar, color: "var(--term-acc)" },
-                { text: ` ${pct}%`, color: "var(--term-t2)" },
-              ] as Segment[];
-            }),
-          ];
-        }
-
-        // ── not found ─────────────────────────────────────────────────────
-        default:
-          if (!cmd) return [];
-          return [
-            [
-              { text: `bash: `, color: "var(--term-t3)" },
-              { text: raw.trim(), color: "var(--term-red)" },
-              { text: `: command not found. Type `, color: "var(--term-t3)" },
-              { text: "help", color: "var(--term-acc)" },
-              { text: " for a list.", color: "var(--term-t3)" },
-            ],
-          ];
-      }
+      // 4. Default: Command not found
+      if (!cmd) return [];
+      return [
+        [
+          { text: `bash: `, color: "var(--term-t3)" },
+          { text: raw.trim(), color: "var(--term-red)" },
+          { text: `: command not found. Type `, color: "var(--term-t3)" },
+          { text: "help", color: "var(--term-acc)" },
+          { text: " for a list.", color: "var(--term-t3)" },
+        ],
+      ];
     },
-    [sysInfo, state.history, router, setTheme]
+    [sysInfo, state.history, router, setTheme, dispatch]
   );
 
   // ══════════════════════════════════════════════════════════════════════════
@@ -1331,14 +1016,13 @@ export default function TerminalEmulator() {
               style={{
                 position: "fixed",
                 top: "50%",
-                left: "-9999px",
-                opacity: 0,
-                width: "100px",
-                height: "40px",
+                left: "50%",
+                transform: "scale(0)",
                 fontSize: "16px",
                 direction: "ltr",
                 textAlign: "left",
                 unicodeBidi: "bidi-override",
+                pointerEvents: "none",
               }}
             />
           </div>
@@ -1361,7 +1045,7 @@ export default function TerminalEmulator() {
             border: 0,
           }}
         >
-          {state.lines[state.lines.length - 1]?.segments.map((s) => s.text).join("") ?? ""}
+          {ariaText}
         </div>
       </div>
     </>

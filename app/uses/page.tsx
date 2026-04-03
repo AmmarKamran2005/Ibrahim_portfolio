@@ -26,16 +26,17 @@ const sections = [
   {
     label: "AI / LLM",
     items: [
-      { name: "Ollama", note: "Local inference — llama3.2, mistral" },
-      { name: "LangChain", note: "Chain abstraction for Zuban" },
+      { name: "Whisper", note: "Primary offline STT model family" },
+      { name: "Parakeet V3", note: "CPU-friendly speech recognition option" },
+      { name: "VAD (Silero)", note: "Speech/silence segmentation before inference" },
     ],
   },
   {
     label: "Data",
     items: [
       { name: "pandas", note: "Transform + normalize scraped data" },
-      { name: "BeautifulSoup4", note: "HTML parsing for PSX and Dawn" },
-      { name: "gspread", note: "Google Sheets API Python client" },
+      { name: "BeautifulSoup4", note: "HTML parsing for news/data extraction" },
+      { name: "SQLite", note: "Local job/history persistence for OCR workflows" },
     ],
   },
   {
@@ -91,8 +92,7 @@ export default function UsesPage() {
                     justifyContent: "space-between",
                     gap: "1rem",
                     padding: "0.75rem 1rem",
-                    borderBottom:
-                      i < section.items.length - 1 ? "1px solid var(--b1)" : "none",
+                    borderBottom: i < section.items.length - 1 ? "1px solid var(--b1)" : "none",
                   }}
                 >
                   <span
