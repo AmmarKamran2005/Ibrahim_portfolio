@@ -22,7 +22,7 @@ export const projects: Project[] = [
     id: "zuban",
     title: "Zuban",
     fullTitle: "Zuban (Handy-based Offline STT)",
-    status: "IN PROGRESS",
+    status: "BETA",
     stack: ["Tauri", "Rust", "React", "TypeScript", "Whisper", "Parakeet"],
     tagline: "Cross-platform offline speech-to-text with local models and privacy-first defaults",
     href: "/projects/zuban",
@@ -30,7 +30,7 @@ export const projects: Project[] = [
   {
     id: "capital",
     title: "Capital Suite",
-    status: "COMPLETE",
+    status: "COURSEWORK",
     stack: ["Java", "OOP", "Inheritance", "Command Pattern", "Serialization"],
     tagline: "Banking simulation showcasing OOP patterns: inheritance, command, encapsulation",
     href: "/projects/capital",

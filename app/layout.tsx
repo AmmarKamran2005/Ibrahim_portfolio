@@ -11,7 +11,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   ...siteMetadata,
-  metadataBase: new URL("https://portfolio-final-devhms.vercel.app"),
+  metadataBase: new URL("https://portfoliofinal-lyart-tau.vercel.app"),
 };
 
 export const viewport: Viewport = {

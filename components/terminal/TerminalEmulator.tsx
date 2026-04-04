@@ -5,13 +5,17 @@ import React, { useState, useEffect, useRef, useReducer, memo, useCallback } fro
 // ── Next.js Router & Themes ──────────────────────────────────────────────────
 import { useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
-import { TerminalState, TerminalAction, TerminalLine as Line, TerminalSegment as Segment } from "@/types";
+import {
+  TerminalState,
+  TerminalAction,
+  TerminalLine as Line,
+  TerminalSegment as Segment,
+} from "@/types";
 import { commandRegistry } from "./commands/registry";
 import { handlers, CommandContext } from "./commands/handlers";
 
 type OutputLine = string | Segment[];
 // ─────────────────────────────────────────────────────────────────────────────
-
 
 // ══════════════════════════════════════════════════════════════════════════════
 //  UTILS
@@ -25,10 +29,7 @@ function toSegments(line: OutputLine): Segment[] {
   return line;
 }
 
-function makeLine(
-  type: Line["type"],
-  content: OutputLine
-): Line {
+function makeLine(type: Line["type"], content: OutputLine): Line {
   return { id: uid(), type, segments: toSegments(content) };
 }
 
@@ -114,9 +115,7 @@ const CMD_LIST = [
 
 function ghostSuggestion(partial: string): string {
   if (!partial) return "";
-  const match = CMD_LIST.find(
-    (c) => c.startsWith(partial) && c !== partial
-  );
+  const match = CMD_LIST.find((c) => c.startsWith(partial) && c !== partial);
   return match ? match.slice(partial.length) : "";
 }
 
@@ -150,7 +149,8 @@ function useTypewriter(lines: string[], charDelay = 20) {
   const [done, setDone] = useState(false);
 
   useEffect(() => {
-    let li = 0, ci = 0;
+    let li = 0,
+      ci = 0;
     const built: string[] = [];
     let timerId: ReturnType<typeof setTimeout>;
 
@@ -216,23 +216,23 @@ function useSysInfo(): SysInfo {
       platform: ua.includes("Mac")
         ? "macOS"
         : ua.includes("Win")
-        ? "Windows"
-        : ua.includes("Linux")
-        ? "Linux"
-        : ua.includes("Android")
-        ? "Android"
-        : ua.includes("iPhone") || ua.includes("iPad")
-        ? "iOS"
-        : "Unknown",
+          ? "Windows"
+          : ua.includes("Linux")
+            ? "Linux"
+            : ua.includes("Android")
+              ? "Android"
+              : ua.includes("iPhone") || ua.includes("iPad")
+                ? "iOS"
+                : "Unknown",
       browser: ua.includes("Firefox")
         ? "Firefox"
         : ua.includes("Edg")
-        ? "Edge"
-        : ua.includes("Chrome")
-        ? "Chrome"
-        : ua.includes("Safari")
-        ? "Safari"
-        : "Unknown",
+          ? "Edge"
+          : ua.includes("Chrome")
+            ? "Chrome"
+            : ua.includes("Safari")
+              ? "Safari"
+              : "Unknown",
     });
   }, []);
 
@@ -253,8 +253,8 @@ const OutputRow = memo(function OutputRow({ line }: { line: Line }) {
           line.type === "error"
             ? "var(--term-red)"
             : line.type === "input"
-            ? "var(--term-t1)"
-            : "var(--term-t2)",
+              ? "var(--term-t1)"
+              : "var(--term-t2)",
         unicodeBidi: "bidi-override",
         direction: "ltr",
       }}
@@ -293,8 +293,7 @@ export default function TerminalEmulator() {
   // Layer 4: rAF Ref
   const rafRef = useRef<number>(0);
 
-  const { displayed: welcomeLines, done: welcomeDone } =
-    useTypewriter(WELCOME_LINES);
+  const { displayed: welcomeLines, done: welcomeDone } = useTypewriter(WELCOME_LINES);
   const sysInfo = useSysInfo();
 
   const router = useRouter();
@@ -329,7 +328,7 @@ export default function TerminalEmulator() {
     };
 
     if (typeof window !== "undefined" && "requestIdleCallback" in window) {
-      // Use requestIdleCallback to defer heavy JSON.stringify and IO 
+      // Use requestIdleCallback to defer heavy JSON.stringify and IO
       // until the main thread is free. This preserves high INP scores.
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const handle = (window as any).requestIdleCallback(persist, { timeout: 2000 });
@@ -387,6 +386,12 @@ export default function TerminalEmulator() {
     return () => input.removeEventListener("focusout", onFocusOut);
   }, []);
 
+  // Keep hidden input focused so commands work immediately.
+  useEffect(() => {
+    if (!welcomeDone || activeCommand) return;
+    inputRef.current?.focus();
+  }, [welcomeDone, activeCommand]);
+
   // Layer 7: ARIA Flush Pattern logic
   useEffect(() => {
     const lastLine = state.lines[state.lines.length - 1];
@@ -394,7 +399,7 @@ export default function TerminalEmulator() {
 
     const text = lastLine.segments.map((s) => s.text).join("");
 
-    // Wiping the text first forces screen readers to recognize a change 
+    // Wiping the text first forces screen readers to recognize a change
     // even if the new text is identical to the old text.
     setAriaText("");
     const rafId = requestAnimationFrame(() => {
@@ -405,8 +410,16 @@ export default function TerminalEmulator() {
 
   // ── Konami Code ───────────────────────────────────────────────────────────
   const KONAMI = [
-    "ArrowUp","ArrowUp","ArrowDown","ArrowDown",
-    "ArrowLeft","ArrowRight","ArrowLeft","ArrowRight","b","a",
+    "ArrowUp",
+    "ArrowUp",
+    "ArrowDown",
+    "ArrowDown",
+    "ArrowLeft",
+    "ArrowRight",
+    "ArrowLeft",
+    "ArrowRight",
+    "b",
+    "a",
   ];
 
   useEffect(() => {
@@ -418,7 +431,12 @@ export default function TerminalEmulator() {
           type: "PUSH_MANY",
           lines: [
             makeLine("output", [{ text: "⚡ CHEAT CODE ACTIVATED", color: "var(--term-amber)" }]),
-            makeLine("output", [{ text: "You found the easter egg. Ibrahim likes you already.", color: "var(--term-t2)" }]),
+            makeLine("output", [
+              {
+                text: "You found the easter egg. Ibrahim likes you already.",
+                color: "var(--term-t2)",
+              },
+            ]),
             makeLine("output", [
               { text: "→ reach out: ", color: "var(--term-t3)" },
               { text: "ibrahim.pk848@gmail.com", color: "var(--term-acc)" },
@@ -430,7 +448,6 @@ export default function TerminalEmulator() {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
-
 
   // ══════════════════════════════════════════════════════════════════════════
   //  COMMAND EXECUTOR
@@ -630,7 +647,7 @@ export default function TerminalEmulator() {
       e.preventDefault();
       const next = Math.max(historyIdxRef.current - 1, -1);
       historyIdxRef.current = next;
-      setInputVal(next === -1 ? "" : state.history[next] ?? "");
+      setInputVal(next === -1 ? "" : (state.history[next] ?? ""));
       return;
     }
   };
@@ -654,9 +671,7 @@ export default function TerminalEmulator() {
 
     if (searchMode) {
       setSearchQuery(val);
-      const match = [...state.history]
-        .reverse()
-        .find((h) => h.includes(val));
+      const match = [...state.history].reverse().find((h) => h.includes(val));
       setSearchMatch(match ?? "");
     }
   };
@@ -718,10 +733,7 @@ export default function TerminalEmulator() {
           document.activeElement === mainInput
         ) {
           syncInput.focus();
-          syncInput.setSelectionRange(
-            syncInput.value.length,
-            syncInput.value.length
-          );
+          syncInput.setSelectionRange(syncInput.value.length, syncInput.value.length);
           mainInput.focus();
         }
       };
@@ -906,7 +918,12 @@ export default function TerminalEmulator() {
           {welcomeLines.map((line, i) => (
             <div
               key={`w${i}`}
-              style={{ lineHeight: 1.65, color: "var(--term-t3)", unicodeBidi: "bidi-override", direction: "ltr" }}
+              style={{
+                lineHeight: 1.65,
+                color: "var(--term-t3)",
+                unicodeBidi: "bidi-override",
+                direction: "ltr",
+              }}
             >
               {i === 0 ? (
                 <>
@@ -934,18 +951,21 @@ export default function TerminalEmulator() {
         </div>
 
         {/* Command Overlay */}
-        {activeCommand && commandRegistry[activeCommand] && (
+        {activeCommand &&
+          commandRegistry[activeCommand] &&
           (() => {
             const CommandComponent = commandRegistry[activeCommand];
             return (
               <CommandComponent
                 state={state}
                 dispatch={dispatch}
-                onComplete={() => setActiveCommand(null)}
+                onComplete={() => {
+                  setActiveCommand(null);
+                  setTimeout(() => inputRef.current?.focus(), 0);
+                }}
               />
             );
-          })()
-        )}
+          })()}
 
         {/* Input area */}
         {welcomeDone && (
@@ -953,13 +973,13 @@ export default function TerminalEmulator() {
             {searchMode ? (
               /* Reverse-i-search prompt */
               <div style={{ display: "flex", alignItems: "center", width: "100%" }}>
-                <span style={{ color: "var(--term-t3)", flexShrink: 0 }}>
-                  (reverse-i-search)`
-                </span>
+                <span style={{ color: "var(--term-t3)", flexShrink: 0 }}>(reverse-i-search)`</span>
                 <span style={{ color: "var(--term-t1)" }}>{searchQuery}</span>
                 <span style={{ color: "var(--term-t3)" }}>&apos;: </span>
                 <span style={{ color: "var(--term-acc)" }}>{searchMatch}</span>
-                <span style={{ color: "var(--term-t3)", marginLeft: "0.5rem", fontSize: "0.625rem" }}>
+                <span
+                  style={{ color: "var(--term-t3)", marginLeft: "0.5rem", fontSize: "0.625rem" }}
+                >
                   Enter:select · Esc:cancel
                 </span>
               </div>
@@ -968,7 +988,15 @@ export default function TerminalEmulator() {
               <>
                 <span className="term-prompt-sym">$ </span>
                 {/* Typed text */}
-                <span style={{ color: "var(--term-t1)", whiteSpace: "pre", direction: "ltr", textAlign: "left", unicodeBidi: "bidi-override" }}>
+                <span
+                  style={{
+                    color: "var(--term-t1)",
+                    whiteSpace: "pre",
+                    direction: "ltr",
+                    textAlign: "left",
+                    unicodeBidi: "bidi-override",
+                  }}
+                >
                   {inputVal}
                 </span>
                 {/* Ghost suggestion */}
@@ -987,9 +1015,7 @@ export default function TerminalEmulator() {
                 <span
                   className="term-cursor"
                   style={{
-                    animation: isTyping
-                      ? "none"
-                      : "blink 1.1s step-end infinite",
+                    animation: isTyping ? "none" : "blink 1.1s step-end infinite",
                   }}
                 />
               </>

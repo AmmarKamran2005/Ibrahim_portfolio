@@ -118,7 +118,7 @@ export default function ZubanPage() {
             Offline Speech-to-Text (Handy-based repo)
           </div>
         </div>
-        <Badge status="IN PROGRESS" />
+        <Badge status="BETA" />
       </div>
 
       <ProjectTabs

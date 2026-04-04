@@ -2,11 +2,11 @@ import type { Metadata } from "next";
 
 export const siteMetadata: Metadata = {
   title: {
-    default: "Ibrahim Salman — @devhms",
+    default: "Ibrahim Salman — Software that ships.",
     template: "%s · Ibrahim Salman",
   },
   description:
-    "Software Engineering student at UET Taxila. Building Python automation, OCR systems, and local-first developer tooling. Open to internships and freelance work.",
+    "SWE student at UET Taxila. I build automation engines, offline AI tools, and cross-platform desktop apps. Open to internships.",
   keywords: [
     "Ibrahim Salman",
     "devhms",
@@ -20,22 +20,23 @@ export const siteMetadata: Metadata = {
   openGraph: {
     type: "website",
     locale: "en_US",
-    url: "https://ibrahim.dev",
+    url: "https://portfoliofinal-lyart-tau.vercel.app",
     siteName: "Ibrahim Salman",
-    title: "Ibrahim Salman — @devhms",
+    title: "Ibrahim Salman — Software that ships.",
     description:
-      "Software Engineering student at UET Taxila building OCR systems, automation pipelines, and local-first tooling.",
+      "SWE student at UET Taxila. I build automation engines, offline AI tools, and cross-platform desktop apps. Open to internships.",
     images: [{ url: "/og-image.png", width: 1200, height: 630 }],
   },
   twitter: {
     card: "summary_large_image",
     creator: "@devhms",
-    title: "Ibrahim Salman — @devhms",
-    description: "Portfolio: OCR, automation, and local-first software engineering projects.",
+    title: "Ibrahim Salman — Software that ships.",
+    description:
+      "SWE student at UET Taxila. I build automation engines, offline AI tools, and cross-platform desktop apps. Open to internships.",
     images: ["/og-image.png"],
   },
   alternates: {
-    canonical: "https://ibrahim.dev",
+    canonical: "https://portfoliofinal-lyart-tau.vercel.app",
   },
   category: "technology",
   robots: {

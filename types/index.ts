@@ -15,7 +15,7 @@ export interface Developer {
   };
 }
 
-export type ProjectStatus = "LIVE" | "IN PROGRESS" | "COMPLETE";
+export type ProjectStatus = "LIVE" | "IN PROGRESS" | "COMPLETE" | "BETA" | "COURSEWORK";
 
 export interface Project {
   id: string;

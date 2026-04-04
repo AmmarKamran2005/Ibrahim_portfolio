@@ -1,9 +1,6 @@
-import type { Metadata } from "next";
+"use client";
 
-export const metadata: Metadata = {
-  title: "Uses",
-  description: "The stack, tools, and hardware Ibrahim Salman uses daily.",
-};
+import { useEffect, useState } from "react";
 
 const sections = [
   {
@@ -51,6 +48,21 @@ const sections = [
 ];
 
 export default function UsesPage() {
+  const [isMobile, setIsMobile] = useState(false);
+  const [expanded, setExpanded] = useState<Record<string, boolean>>({});
+
+  useEffect(() => {
+    const media = window.matchMedia("(max-width: 767px)");
+
+    const onChange = () => {
+      setIsMobile(media.matches);
+    };
+
+    onChange();
+    media.addEventListener("change", onChange);
+    return () => media.removeEventListener("change", onChange);
+  }, []);
+
   return (
     <>
       <div style={{ marginBottom: "2.5rem" }}>
@@ -71,54 +83,92 @@ export default function UsesPage() {
       </div>
 
       <div style={{ display: "flex", flexDirection: "column", gap: "2rem" }}>
-        {sections.map((section) => (
-          <div key={section.label}>
-            <div className="section-label">{section.label}</div>
-            <div
-              style={{
-                background: "var(--bg2)",
-                border: "1px solid var(--b1)",
-                borderRadius: "12px",
-                overflow: "hidden",
-                boxShadow: "var(--shadow-sm)",
-              }}
-            >
-              {section.items.map((item, i) => (
-                <div
-                  key={item.name}
-                  style={{
-                    display: "flex",
-                    alignItems: "baseline",
-                    justifyContent: "space-between",
-                    gap: "1rem",
-                    padding: "0.75rem 1rem",
-                    borderBottom: i < section.items.length - 1 ? "1px solid var(--b1)" : "none",
-                  }}
-                >
-                  <span
+        {sections.map((section) => {
+          const showAll = expanded[section.label] ?? false;
+          const visibleItems = isMobile && !showAll ? section.items.slice(0, 3) : section.items;
+          const hasMoreThanThree = section.items.length > 3;
+
+          return (
+            <div key={section.label}>
+              <div className="section-label">{section.label}</div>
+              <div
+                style={{
+                  background: "var(--bg2)",
+                  border: "1px solid var(--b1)",
+                  borderRadius: "12px",
+                  overflow: "hidden",
+                  boxShadow: "var(--shadow-sm)",
+                }}
+              >
+                {visibleItems.map((item, i) => (
+                  <div
+                    key={item.name}
                     style={{
-                      fontFamily: "var(--font-geist-mono), monospace",
-                      fontSize: "0.875rem",
-                      color: "var(--t1)",
-                      flexShrink: 0,
+                      display: "flex",
+                      alignItems: "baseline",
+                      justifyContent: "space-between",
+                      gap: "1rem",
+                      padding: "0.75rem 1rem",
+                      borderBottom: i < visibleItems.length - 1 ? "1px solid var(--b1)" : "none",
                     }}
                   >
-                    {item.name}
-                  </span>
-                  <span
+                    <span
+                      style={{
+                        fontFamily: "var(--font-geist-mono), monospace",
+                        fontSize: "0.875rem",
+                        color: "var(--t1)",
+                        flexShrink: 0,
+                      }}
+                    >
+                      {item.name}
+                    </span>
+                    <span
+                      style={{
+                        fontSize: "0.8125rem",
+                        color: "var(--t3)",
+                        textAlign: "right",
+                      }}
+                    >
+                      {item.note}
+                    </span>
+                  </div>
+                ))}
+
+                {isMobile && hasMoreThanThree && (
+                  <div
                     style={{
-                      fontSize: "0.8125rem",
-                      color: "var(--t3)",
-                      textAlign: "right",
+                      borderTop: "1px solid var(--b1)",
+                      padding: "0.625rem 1rem",
+                      background: "var(--bg3)",
                     }}
                   >
-                    {item.note}
-                  </span>
-                </div>
-              ))}
+                    <button
+                      type="button"
+                      aria-expanded={showAll}
+                      onClick={() =>
+                        setExpanded((prev) => ({
+                          ...prev,
+                          [section.label]: !showAll,
+                        }))
+                      }
+                      style={{
+                        border: "none",
+                        background: "transparent",
+                        color: "var(--acc)",
+                        fontFamily: "var(--font-geist-mono), monospace",
+                        fontSize: "0.8125rem",
+                        cursor: "pointer",
+                        padding: 0,
+                      }}
+                    >
+                      {showAll ? "Show less" : `Show all ${section.items.length} tools`}
+                    </button>
+                  </div>
+                )}
+              </div>
             </div>
-          </div>
-        ))}
+          );
+        })}
       </div>
     </>
   );
