@@ -1,0 +1,24 @@
+# Ibrahim Salman - Software that ships
+
+Ibrahim Salman is a Software Engineering student at UET Taxila, specializing in Python automation, OCR systems, local-first LLM tools, and cross-platform desktop applications.
+
+## Quick Facts
+- **Name:** Ibrahim Salman
+- **Handle:** @devhms
+- **Location:** Islamabad, PK (UTC+5)
+- **Role:** Software Engineer
+- **Status:** Open to internships and freelance work
+- **Contact:** ibrahim.pk848@gmail.com
+- **GitHub:** https://github.com/devhms
+
+## Featured Projects
+- **B.L.A.S.T.** (Live): Deterministic OCR pipeline for PDF, PPTX, and images with CLI + Streamlit UI. Built with Python, EasyOCR, Poppler, SQLite.
+- **Dawn Scraper** (Live): NLP-ready Dawn News articles as structured JSON for corpus training. Built with Python, BeautifulSoup.
+- **Zuban** (Beta): Cross-platform offline speech-to-text with local models and privacy-first defaults. Built with Tauri, Rust, React, Whisper.
+- **Capital Suite** (Coursework): Banking simulation showcasing OOP patterns (Inheritance, Command Pattern). Built with Java.
+
+## Philosophy
+"Ship first. Polish after. Own the problem, not the code."
+
+## Skills
+Python, TypeScript, Rust, Next.js, React, Tauri, OCR (EasyOCR), Web Scraping (BeautifulSoup), UI/UX Design.

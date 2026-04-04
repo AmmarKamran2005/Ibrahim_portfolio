@@ -14,7 +14,7 @@ const routes = [
 ];
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = "https://ibrahim.dev";
+  const baseUrl = "https://portfoliofinal-lyart-tau.vercel.app";
   const lastModified = new Date();
 
   return routes.map((route) => ({

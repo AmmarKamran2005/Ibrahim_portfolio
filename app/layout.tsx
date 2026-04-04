@@ -6,6 +6,7 @@ import Providers from "@/components/providers/Providers";
 import Sidebar from "@/components/layout/Sidebar";
 import Topbar from "@/components/layout/Topbar";
 import StatusBar from "@/components/layout/StatusBar";
+import Schema from "@/components/seo/Schema";
 import { siteMetadata } from "@/lib/metadata";
 import "./globals.css";
 
@@ -30,6 +31,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       data-scroll-behavior="smooth"
       className={`${GeistSans.variable} ${GeistMono.variable}`}
     >
+      <head>
+        <Schema />
+      </head>
       <body className="antialiased overflow-x-hidden font-sans">
         <Providers>
           <div className="grain" aria-hidden="true" />

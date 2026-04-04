@@ -8,7 +8,7 @@ export default function robots(): MetadataRoute.Robots {
         allow: "/",
       },
     ],
-    sitemap: "https://ibrahim.dev/sitemap.xml",
-    host: "https://ibrahim.dev",
+    sitemap: "https://portfoliofinal-lyart-tau.vercel.app/sitemap.xml",
+    host: "https://portfoliofinal-lyart-tau.vercel.app",
   };
 }

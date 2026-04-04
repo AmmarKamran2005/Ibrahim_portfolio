@@ -13,7 +13,7 @@ export default function HeroSection() {
   return (
     <m.div style={{ position: "relative" }}>
       {/* Headline */}
-      <div
+      <h1
         style={{
           fontSize: "clamp(2rem, 5vw, 3.5rem)",
           fontFamily: "var(--font-geist-mono), monospace",
@@ -40,7 +40,7 @@ export default function HeroSection() {
             {word}
           </m.span>
         ))}
-      </div>
+      </h1>
 
       {/* Sub-headline */}
       <div
