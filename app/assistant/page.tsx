@@ -124,9 +124,9 @@ export default function AssistantPage() {
 
       <div className="flex-1 overflow-y-auto px-5 py-4 space-y-4" role="log" aria-live="polite">
         {messages.length === 0 && (
-          <div className="flex flex-col items-center justify-center h-full gap-2 text-center">
-            <p className="text-t1 text-sm">Salam. I&apos;m Ibrahim GPT.</p>
-            <p className="text-t3 text-xs max-w-xs leading-relaxed">
+          <div className="flex flex-col items-center justify-center h-full gap-2 text-center px-4">
+            <p className="text-t1 text-base md:text-sm">Salam. I&apos;m Ibrahim GPT.</p>
+            <p className="text-t3 text-sm md:text-xs max-w-[280px] md:max-w-xs leading-relaxed">
               Ask me about projects, stack, goals, and what I am building.
             </p>
           </div>
@@ -135,13 +135,13 @@ export default function AssistantPage() {
         {messages.map((msg) => (
           <div
             key={msg.id}
-            className={`flex flex-col gap-1 max-w-[88%] ${msg.role === "user" ? "ml-auto items-end" : "items-start"}`}
+            className={`flex flex-col gap-1 max-w-[90%] md:max-w-[88%] ${msg.role === "user" ? "ml-auto items-end" : "items-start"}`}
           >
-            <span className="text-[10px] text-t3 px-1" aria-hidden="true">
+            <span className="text-[10px] md:text-[10px] text-t3 px-1" aria-hidden="true">
               {msg.role === "user" ? "you" : "ibrahim (ai)"}
             </span>
             <div
-              className={`px-3 py-2 text-sm leading-relaxed ${
+              className={`px-3 py-2 text-base md:text-sm leading-relaxed ${
                 msg.role === "user"
                   ? "bg-acc/10 text-t1 rounded-md rounded-br-sm border border-acc/25"
                   : "bg-bg3 text-t1 border-l-2 border-acc rounded-r-md"
@@ -190,14 +190,14 @@ export default function AssistantPage() {
           inputMode="text"
           autoCapitalize="sentences"
           autoComplete="off"
-          style={{ height: "38px", maxHeight: "120px", overflowY: "auto" }}
-          className="flex-1 bg-transparent text-t1 text-sm placeholder-t3 outline-none resize-none border border-b1 rounded-md px-3 py-2 focus:border-acc/50 transition-colors disabled:opacity-40"
+          style={{ height: "44px", maxHeight: "140px", overflowY: "auto" }}
+          className="flex-1 bg-transparent text-t1 text-base md:text-sm placeholder-t3 outline-none resize-none border border-b1 rounded-md px-3 py-2 focus:border-acc/50 transition-colors disabled:opacity-40 touch-manipulation"
           aria-label="Type your message"
         />
         <button
           onClick={handleSend}
           disabled={isStreaming || !input.trim()}
-          className="w-9 h-9 rounded-md bg-acc text-bg flex items-center justify-center disabled:opacity-30 hover:opacity-90 transition-all shrink-0 self-end"
+          className="min-w-[44px] min-h-[44px] w-11 h-11 rounded-md bg-acc text-bg flex items-center justify-center disabled:opacity-30 active:opacity-80 transition-all shrink-0 self-end touch-manipulation"
           aria-label="Send message"
         >
           <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
