@@ -323,7 +323,8 @@ pre {
 }
 
 /* ─── TERMINAL ──────────────────────────────────────────────────────── */
-.terminal-wrapper {
+.terminal-wrapper,
+.term-root {
   position: relative;
   background: var(--bg2);
   border: 1px solid var(--b1);
@@ -336,7 +337,8 @@ pre {
   flex-direction: column;
 }
 
-.terminal-chrome {
+.terminal-chrome,
+.term-chrome {
   background: var(--bg3);
   border-bottom: 1px solid var(--b1);
   padding: 0.625rem 1rem;
@@ -345,17 +347,60 @@ pre {
   gap: 0.5rem;
 }
 
-.terminal-dot {
+.terminal-dot,
+.term-dot {
   width: 12px;
   height: 12px;
   border-radius: 50%;
 }
 
-.terminal-body {
+.terminal-body,
+.term-body {
   position: relative;
   flex: 1;
   overflow-y: auto;
   padding: 1rem;
+}
+
+.term-title {
+  flex: 1;
+  text-align: center;
+  font-size: 0.75rem;
+  color: var(--t3);
+  font-family: var(--font-geist-mono), monospace;
+}
+
+.term-hints {
+  font-size: 0.625rem;
+  color: var(--t3);
+  opacity: 0.6;
+}
+
+.term-line-output {
+  margin-bottom: 0.25rem;
+}
+
+.term-input-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.term-prompt-sym {
+  color: var(--acc);
+  margin-right: 0.5rem;
+}
+
+.term-cursor {
+  display: inline-block;
+  width: 8px;
+  height: 1.2em;
+  background: var(--term-t3);
+  animation: blink 1.1s step-end infinite;
+}
+
+@keyframes blink {
+  50% { opacity: 0; }
 }
 
 /* ─── MOBILE ────────────────────────────────────────────────────────── */
