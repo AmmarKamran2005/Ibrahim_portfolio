@@ -12,10 +12,11 @@ Ibrahim Salman is a Software Engineering student at UET Taxila, specializing in 
 - **GitHub:** https://github.com/devhms
 
 ## Featured Projects
-- **B.L.A.S.T.** (Live): Deterministic OCR pipeline for PDF, PPTX, and images with CLI + Streamlit UI. Built with Python, EasyOCR, Poppler, SQLite.
+- **B.L.A.S.T.** (Live): OCR automation engine for PDF, PPTX, and image workflows. Built with Python, EasyOCR, and SQLite. Includes a completed 17-bug forensic audit.
 - **Dawn Scraper** (Live): NLP-ready Dawn News articles as structured JSON for corpus training. Built with Python, BeautifulSoup.
-- **Zuban** (Beta): Cross-platform offline speech-to-text with local models and privacy-first defaults. Built with Tauri, Rust, React, Whisper.
+- **Zuban** (Beta): Cross-platform desktop speech-to-text app. Built with Rust + Tauri 2.x + React/TypeScript.
 - **Capital Suite** (Coursework): Banking simulation showcasing OOP patterns (Inheritance, Command Pattern). Built with Java.
+- **typed-to-handwritten** (Active): Synthetic handwriting pipeline for OCR training with a strict quality constraint: zero detectable AI artifacts.
 
 ## Philosophy
 "Ship first. Polish after. Own the problem, not the code."

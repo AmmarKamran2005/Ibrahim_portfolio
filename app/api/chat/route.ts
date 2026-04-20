@@ -2,6 +2,7 @@ import { groq } from "@ai-sdk/groq";
 import { convertToModelMessages, streamText, type UIMessage } from "ai";
 import { AI_CONFIG } from "@/ai/config";
 import { IBRAHIM_SYSTEM_PROMPT } from "@/lib/ibrahim-system-prompt";
+import { buildKnowledgeContext } from "@/lib/knowledge-retrieval";
 
 export const runtime = "edge";
 export const maxDuration = 30;
@@ -252,7 +253,11 @@ export async function POST(req: Request) {
   }
 
   const lastUser = [...trimmed].reverse().find((m) => m.role === "user");
-  if (lastUser && detectInjection(getMessageText(lastUser))) {
+  const lastUserText = lastUser ? getMessageText(lastUser) : "";
+  const hasInjectionAttempt = trimmed
+    .filter((m) => m.role === "user")
+    .some((m) => detectInjection(getMessageText(m)));
+  if (hasInjectionAttempt) {
     return Response.json(
       {
         error: "POLICY_BLOCK",
@@ -269,11 +274,15 @@ export async function POST(req: Request) {
   dailyCount += 1;
 
   try {
+    const groundedSystem = `${IBRAHIM_SYSTEM_PROMPT}\n\nKnowledge context (highest priority factual source):\n${buildKnowledgeContext(
+      lastUserText
+    )}\n\nResponse policy:\n- Use first-person voice.\n- Base factual claims on knowledge context above.\n- If user asks beyond known facts, say what is known and redirect to ibrahim.pk848@gmail.com.`;
+
     const modelMessages = await convertToModelMessages(trimmed);
 
     const result = streamText({
       model: groq(AI_CONFIG.model),
-      system: IBRAHIM_SYSTEM_PROMPT,
+      system: groundedSystem,
       messages: modelMessages,
       maxOutputTokens: AI_CONFIG.maxOutputTokens,
       temperature: 0.65,

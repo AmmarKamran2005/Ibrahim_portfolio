@@ -97,6 +97,7 @@ export default function AssistantPage() {
         </div>
         <div className="flex-1 min-w-0">
           <p className="text-sm text-t1 font-semibold">Ibrahim GPT</p>
+          <p className="text-[10px] text-t3 mt-0.5">AI-powered portfolio guide</p>
         </div>
         {isStreaming && (
           <button
