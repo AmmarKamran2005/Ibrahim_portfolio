@@ -187,6 +187,9 @@ export default function AssistantPage() {
           placeholder="Ask Ibrahim anything... (Shift+Enter for new line)"
           disabled={isStreaming}
           rows={1}
+          inputMode="text"
+          autoCapitalize="sentences"
+          autoComplete="off"
           style={{ height: "38px", maxHeight: "120px", overflowY: "auto" }}
           className="flex-1 bg-transparent text-t1 text-sm placeholder-t3 outline-none resize-none border border-b1 rounded-md px-3 py-2 focus:border-acc/50 transition-colors disabled:opacity-40"
           aria-label="Type your message"
