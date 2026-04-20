@@ -8,5 +8,5 @@ export const AI_CONFIG = {
   dailySoftCap: 800,
   preferredRegion: "bom1" as const,
   fallbackResponse:
-    "Yaar, AI side lag raha hai abhi. Direct contact karo: ibrahim.pk848@gmail.com - ya portfolio check karo: portfoliofinal-lyart-tau.vercel.app",
+    "Yaar, backend issue aa gaya. You can still reach me at ibrahim.pk848@gmail.com and I will get back to you.",
 } as const;

@@ -97,9 +97,6 @@ export default function AssistantPage() {
         </div>
         <div className="flex-1 min-w-0">
           <p className="text-sm text-t1 font-semibold">Ibrahim GPT</p>
-          <p className="text-[10px] text-t3 mt-0.5">
-            AI assistant · represents Ibrahim Salman · not the real person
-          </p>
         </div>
         {isStreaming && (
           <button
@@ -131,7 +128,6 @@ export default function AssistantPage() {
             <p className="text-t3 text-xs max-w-xs leading-relaxed">
               Ask me about projects, stack, goals, and what I am building.
             </p>
-            <p className="text-[10px] text-t3">This is an AI assistant, not the real Ibrahim.</p>
           </div>
         )}
 
