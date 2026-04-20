@@ -61,6 +61,10 @@ export const handlers: Record<string, CommandHandler> = {
       { text: "navigate to a page", color: "var(--term-t2)" },
     ],
     [
+      { text: "                  ", color: "var(--term-acc)" },
+      { text: "includes assistant", color: "var(--term-t3)" },
+    ],
+    [
       { text: "  theme <mode>    ", color: "var(--term-acc)" },
       { text: "dark | light | system", color: "var(--term-t2)" },
     ],
@@ -304,6 +308,7 @@ export const handlers: Record<string, CommandHandler> = {
       about: "/about",
       contact: "/contact",
       uses: "/uses",
+      assistant: "/assistant",
       home: "/",
     };
     if (routes[target]) {
@@ -318,7 +323,7 @@ export const handlers: Record<string, CommandHandler> = {
     return [
       [
         {
-          text: `open: unknown page '${target}'. Try: blast dawn zuban capital about contact uses`,
+          text: `open: unknown page '${target}'. Try: blast dawn zuban capital about contact uses assistant`,
           color: "var(--term-red)",
         },
       ],

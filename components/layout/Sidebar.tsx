@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { m, AnimatePresence } from "framer-motion";
-import { Home, FolderOpen, User, Wrench, Terminal, Mail, Menu, X, Zap } from "lucide-react";
+import { Home, FolderOpen, User, Wrench, Terminal, Mail, Menu, X, Zap, MessageSquare } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const navItems = [
@@ -13,6 +13,7 @@ const navItems = [
   { href: "/about", label: "about.ts", icon: User },
   { href: "/uses", label: "Uses", icon: Wrench },
   { href: "/terminal", label: "Terminal", icon: Terminal },
+  { href: "/assistant", label: "Assistant", icon: MessageSquare },
   { href: "/contact", label: "Contact", icon: Mail },
 ];
 
@@ -32,6 +33,7 @@ function NavLink({
   return (
     <Link
       href={href}
+      prefetch={true}
       onClick={onClick}
       aria-current={active ? "page" : undefined}
       className={cn(
@@ -150,7 +152,7 @@ export default function Sidebar() {
           </div>
           <div className="flex items-center gap-3 text-green text-[13px] font-medium tracking-tight">
             <span className="relative flex h-2.5 w-2.5">
-              <span className="rotate-ping absolute inline-flex h-full w-full rounded-full bg-green opacity-75"></span>
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green opacity-75"></span>
               <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-green shadow-[0_0_12px_rgba(21,128,61,0.7)]"></span>
             </span>
             Open to work

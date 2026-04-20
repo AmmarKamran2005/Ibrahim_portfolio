@@ -2,7 +2,7 @@
 
 import { m, useReducedMotion } from "framer-motion";
 import JellyButton from "@/components/ui/JellyButton";
-import { ArrowRight, Github } from "lucide-react";
+import { ArrowRight, Github, MessageSquare } from "lucide-react";
 
 const HEADLINE_WORDS = ["Software", "that", "ships."];
 const SUBTITLE = "that scales, stays live, and gets iterated.";
@@ -45,8 +45,8 @@ export default function HeroSection() {
       {/* Sub-headline */}
       <div
         style={{
-          height: "2rem",
-          overflow: "hidden",
+          minHeight: "2rem",
+          overflow: "visible",
           marginBottom: "2rem",
           position: "relative",
         }}
@@ -56,7 +56,6 @@ export default function HeroSection() {
           animate={{ y: 0, opacity: 1 }}
           transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
           style={{
-            position: "absolute",
             fontSize: "1rem",
             color: "var(--t2)",
             fontFamily: "var(--font-geist-mono), monospace",
@@ -92,6 +91,9 @@ export default function HeroSection() {
         transition={{ delay: 0.45, duration: 0.5 }}
         style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap" }}
       >
+        <JellyButton href="/assistant">
+          Try Ibrahim GPT <MessageSquare size={14} />
+        </JellyButton>
         <JellyButton href="/projects">
           View Projects <ArrowRight size={14} />
         </JellyButton>

@@ -6,6 +6,11 @@ import Badge from "@/components/ui/Badge";
 import { projects } from "@/lib/projects";
 import { cn } from "@/lib/utils";
 
+const ASSISTANT_TAGLINES = [
+  "Ask about projects, stack, and how I build.",
+  "Rate-limited and production-hardened for free-tier reality.",
+];
+
 const proofLineById: Record<string, string> = {
   blast:
     "17 forensic bugs found and fixed post-audit. Three input formats. Exponential backoff retry logic.",
@@ -96,7 +101,7 @@ export default function BentoGrid() {
           {pBlast.title}
         </h3>
         <p className="text-lg text-t2 leading-relaxed mb-8 max-w-lg">{pBlast.tagline}</p>
-        <p className="text-xs text-t3 mt-[-1.25rem] mb-6">{proofLineById[pBlast.id]}</p>
+        <p className="text-xs text-t3 mt-[-1.25rem] mb-6">{proofLineById[pBlast.id] ?? ""}</p>
         <div className="mt-auto flex flex-wrap gap-2 pt-4 border-t border-b1/30">
           {pBlast.stack.map((tech) => (
             <span
@@ -154,7 +159,7 @@ export default function BentoGrid() {
           <Badge status={pDawn.status} />
         </div>
         <p className="text-sm text-t2 line-clamp-2 mt-2">{pDawn.tagline}</p>
-        <p className="text-xs text-t3 mt-1">{proofLineById[pDawn.id]}</p>
+        <p className="text-xs text-t3 mt-1">{proofLineById[pDawn.id] ?? ""}</p>
       </BentoCard>
 
       <BentoCard
@@ -167,7 +172,7 @@ export default function BentoGrid() {
           <Badge status={pZuban.status} />
         </div>
         <p className="text-sm text-t2 line-clamp-2 mt-2">{pZuban.tagline}</p>
-        <p className="text-xs text-t3 mt-1">{proofLineById[pZuban.id]}</p>
+        <p className="text-xs text-t3 mt-1">{proofLineById[pZuban.id] ?? ""}</p>
       </BentoCard>
 
       <BentoCard
@@ -182,6 +187,21 @@ export default function BentoGrid() {
           $ uptime --pretty
         </div>
         <p className="text-xs text-t2 mt-1">up 4 days, 12 hours, 14 mins</p>
+      </BentoCard>
+
+      <BentoCard
+        href="/assistant"
+        className="col-span-full md:col-span-4"
+        ariaLabel="Ibrahim GPT Assistant"
+      >
+        <span className="text-[10px] font-mono opacity-40 uppercase tracking-widest mb-2 block">
+          Assistant
+        </span>
+        <div className="font-mono text-xs text-acc group-hover/card:translate-x-1 transition-transform">
+          $ open assistant
+        </div>
+        <p className="text-xs text-t2 mt-1">{ASSISTANT_TAGLINES[0]}</p>
+        <p className="text-[11px] text-t3 mt-1">{ASSISTANT_TAGLINES[1]}</p>
       </BentoCard>
 
       {/* Row 4: Final Asymmetry */}

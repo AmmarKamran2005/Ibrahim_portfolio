@@ -10,6 +10,7 @@ automation pipelines, local-first tooling, and frontend craftsmanship.
 - Styling: CSS variables + component-level inline styles
 - Animation: Framer Motion with `LazyMotion`
 - Theme: `next-themes`
+- Assistant: Vercel AI SDK + Groq (`/assistant`, `/api/chat`, `/api/health`)
 
 ## Verified Project Data Policy
 
@@ -40,6 +41,13 @@ npm run dev
 npm run lint
 npm run typecheck
 npm run build
+```
+
+Assistant env vars (`.env.local` for dev):
+
+```bash
+GROQ_API_KEY=your_key_here
+GROQ_MODEL=llama-3.3-70b-versatile
 ```
 
 ## Content Update Checklist

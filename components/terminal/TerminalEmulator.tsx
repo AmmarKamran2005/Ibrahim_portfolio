@@ -21,8 +21,7 @@ type OutputLine = string | Segment[];
 //  UTILS
 // ══════════════════════════════════════════════════════════════════════════════
 
-let _id = 0;
-const uid = () => `l${++_id}`;
+const uid = () => `l_${Math.random().toString(36).substring(2, 9)}`;
 
 function toSegments(line: OutputLine): Segment[] {
   if (typeof line === "string") return [{ text: line }];
@@ -101,6 +100,7 @@ const CMD_LIST = [
   "open contact",
   "open uses",
   "open projects",
+  "open assistant",
   "open home",
   "sudo",
   "matrix",
@@ -749,148 +749,10 @@ export default function TerminalEmulator() {
   //  RENDER
   // ══════════════════════════════════════════════════════════════════════════
 
+  const ActiveOverlay = activeCommand ? commandRegistry[activeCommand] : null;
+
   return (
     <>
-      {/* ── Global styles ─────────────────────────────────────────────────── */}
-      <style>{`
-        :root {
-          --term-bg:     var(--bg);
-          --term-bg2:    var(--bg2);
-          --term-border: var(--b1);
-          --term-t1:     var(--t1);
-          --term-t2:     var(--t2);
-          --term-t3:     var(--t3);
-          --term-acc:    var(--color-primary);
-          --term-green:  var(--green);
-          --term-amber:  var(--amber);
-          --term-red:    var(--red);
-          --term-cta:    var(--color-cta);
-        }
-
-        @keyframes blink {
-          0%, 100% { opacity: 1; }
-          50%       { opacity: 0; }
-        }
-
-        @media (prefers-reduced-motion: reduce) {
-          .term-cursor {
-            animation: none !important;
-            opacity: 1 !important;
-          }
-        }
-
-        .term-root {
-          font-family: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', ui-monospace, monospace;
-          background: var(--term-bg);
-          color: var(--term-t2);
-          font-size: 0.8125rem;
-          line-height: 1.65;
-          border-radius: 0.75rem;
-          box-shadow:
-            0 0 0 1px var(--term-border),
-            0 20px 60px rgba(0,0,0,0.6),
-            0 0 80px rgba(88,166,255,0.04);
-          overflow: hidden;
-          position: relative;
-          max-width: 780px;
-          margin: 0 auto;
-          display: flex;
-          flex-direction: column;
-
-          /* Layer 1: DVH fallback and override */
-          height: calc(100vh - 12rem);
-          height: calc(100dvh - 12rem) !important;
-          min-height: 350px;
-          max-height: 520px;
-
-          /* Layer 6: Touch Suppression Matrix */
-          touch-action: pan-y;
-          -webkit-tap-highlight-color: transparent;
-          overscroll-behavior: contain;
-          -webkit-overflow-scrolling: touch;
-          -webkit-user-select: none;
-          user-select: none;
-
-          direction: ltr !important;
-          text-align: left !important;
-        }
-
-        /* Layer 6: Re-enable text selection on output lines */
-        .term-line-output {
-          -webkit-user-select: text;
-          user-select: text;
-        }
-
-        /* Chrome / title bar */
-        .term-chrome {
-          display: flex;
-          align-items: center;
-          gap: 0.375rem;
-          padding: 0.625rem 1rem;
-          background: var(--term-bg2);
-          border-bottom: 1px solid var(--term-border);
-          flex-shrink: 0;
-        }
-        .term-dot {
-          width: 0.6875rem;
-          height: 0.6875rem;
-          border-radius: 50%;
-        }
-        .term-title {
-          flex: 1;
-          text-align: center;
-          font-size: 0.6875rem;
-          color: var(--term-t3);
-          letter-spacing: 0.025em;
-        }
-        .term-hints {
-          font-size: 0.625rem;
-          color: var(--term-t3);
-          opacity: 0.6;
-          white-space: nowrap;
-        }
-
-        /* Body / scroll area */
-        .term-body {
-          flex: 1;
-          overflow-y: auto;
-          padding: 0.875rem 1.125rem 0.5rem;
-          scroll-behavior: smooth;
-          direction: ltr !important;
-          text-align: left !important;
-          unicode-bidi: bidi-override !important;
-        }
-        .term-body::-webkit-scrollbar { width: 4px; }
-        .term-body::-webkit-scrollbar-track { background: transparent; }
-        .term-body::-webkit-scrollbar-thumb { background: var(--term-border); border-radius: 2px; }
-
-        /* Input row */
-        .term-input-row {
-          display: flex;
-          align-items: center;
-          padding: 0.5rem 1.125rem 0.75rem;
-          background: var(--term-bg);
-          flex-shrink: 0;
-          border-top: 1px solid rgba(48,54,61,0.5);
-          direction: ltr !important;
-          text-align: left !important;
-          unicode-bidi: bidi-override !important;
-        }
-        .term-prompt-sym {
-          color: var(--term-acc);
-          flex-shrink: 0;
-          margin-right: 0.25rem;
-        }
-        .term-cursor {
-          display: inline-block;
-          width: 0.55em;
-          height: 1.05em;
-          background: var(--term-cta);
-          vertical-align: text-bottom;
-          margin-left: 1px;
-        }
-      `}</style>
-
       {/* ── Terminal window ────────────────────────────────────────────────── */}
       <div
         className="term-root"
@@ -951,21 +813,16 @@ export default function TerminalEmulator() {
         </div>
 
         {/* Command Overlay */}
-        {activeCommand &&
-          commandRegistry[activeCommand] &&
-          (() => {
-            const CommandComponent = commandRegistry[activeCommand];
-            return (
-              <CommandComponent
-                state={state}
-                dispatch={dispatch}
-                onComplete={() => {
-                  setActiveCommand(null);
-                  setTimeout(() => inputRef.current?.focus(), 0);
-                }}
-              />
-            );
-          })()}
+        {ActiveOverlay && (
+          <ActiveOverlay
+            state={state}
+            dispatch={dispatch}
+            onComplete={() => {
+              setActiveCommand(null);
+              setTimeout(() => inputRef.current?.focus(), 0);
+            }}
+          />
+        )}
 
         {/* Input area */}
         {welcomeDone && (
@@ -1038,7 +895,6 @@ export default function TerminalEmulator() {
               inputMode="text"
               tabIndex={-1}
               aria-hidden="true"
-              aria-label="Terminal input"
               style={{
                 position: "fixed",
                 top: "50%",

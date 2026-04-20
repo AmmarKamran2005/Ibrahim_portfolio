@@ -7,11 +7,15 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "upgrade-check": "npm outdated"
   },
   "dependencies": {
+    "@ai-sdk/groq": "^2.0.0",
+    "@ai-sdk/react": "^2.0.0",
     "@gsap/react": "^2.1.2",
     "@vercel/analytics": "^1.4.1",
+    "ai": "^5.0.0",
     "babel-plugin-react-compiler": "^1.0.0",
     "clsx": "^2.1.1",
     "framer-motion": "^12.4.7",

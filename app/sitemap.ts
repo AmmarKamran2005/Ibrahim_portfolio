@@ -11,11 +11,14 @@ const routes = [
   "/uses",
   "/contact",
   "/terminal",
+  "/assistant",
 ];
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = "https://portfoliofinal-lyart-tau.vercel.app";
-  const lastModified = new Date();
+  // Static date — update this when content changes rather than using new Date()
+  // which would mark every page as modified on every deployment.
+  const lastModified = new Date("2026-04-04");
 
   return routes.map((route) => ({
     url: `${baseUrl}${route}`,
