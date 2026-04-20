@@ -345,6 +345,7 @@ pre {
   display: flex;
   align-items: center;
   gap: 0.5rem;
+  min-height: 44px;
 }
 
 .terminal-dot,
@@ -360,6 +361,7 @@ pre {
   flex: 1;
   overflow-y: auto;
   padding: 1rem;
+  -webkit-overflow-scrolling: touch;
 }
 
 .term-title {
@@ -384,6 +386,7 @@ pre {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
+  min-height: 44px;
 }
 
 .term-prompt-sym {
@@ -397,6 +400,77 @@ pre {
   height: 1.2em;
   background: var(--term-t3);
   animation: blink 1.1s step-end infinite;
+}
+
+/* ─── TERMINAL MOBILE ────────────────────────────────────────────── */
+@media (max-width: 767px) {
+  .terminal-wrapper,
+  .term-root {
+    font-size: 1rem;
+    min-height: calc(100dvh - 12rem);
+    border-radius: 0;
+    border-left: none;
+    border-right: none;
+  }
+  .terminal-chrome,
+  .term-chrome {
+    padding: 0.75rem 1rem;
+    min-height: 48px;
+  }
+  .terminal-body,
+  .term-body {
+    padding: 1rem 0.875rem;
+    padding-bottom: 2rem;
+  }
+  .term-dot {
+    width: 14px;
+    height: 14px;
+  }
+  .term-title {
+    font-size: 0.8125rem;
+  }
+  .term-line-output {
+    font-size: 0.9375rem;
+    line-height: 1.5;
+  }
+  .term-input-row {
+    padding: 0.5rem 0;
+  }
+  .term-prompt-sym {
+    font-size: 1.125rem;
+  }
+  .term-cursor {
+    width: 10px;
+    height: 1.4em;
+  }
+  .term-hints {
+    display: none;
+  }
+}
+
+/* ─── TERMINAL TABLET ─────────────────────────────────────────── */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .terminal-wrapper,
+  .term-root {
+    min-height: 400px;
+  }
+  .terminal-body,
+  .term-body {
+    padding: 0.875rem;
+  }
+}
+
+/* ─── TERMINAL LAPTOP/DESKTOP ───────────────────────────────── */
+@media (min-width: 1024px) {
+  .terminal-wrapper,
+  .term-root {
+    min-height: 520px;
+    max-height: 70vh;
+  }
+  .terminal-body,
+  .term-body {
+    padding: 1.25rem;
+  }
 }
 
 @keyframes blink {
@@ -416,11 +490,28 @@ pre {
     width: 100%;
   }
   .main-content {
-    padding: 1rem;
+    padding: 0.75rem;
     padding-bottom: 4rem;
   }
   .status-bar {
     display: none;
+  }
+  .page-layout {
+    flex-direction: column;
+  }
+  .page-content {
+    width: 100%;
+    padding: 0;
+  }
+  h1 {
+    font-size: 1.75rem;
+  }
+  h2 {
+    font-size: 1.375rem;
+  }
+  p {
+    font-size: 0.9375rem;
+    line-height: 1.6;
   }
 }
 
