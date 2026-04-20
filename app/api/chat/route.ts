@@ -5,18 +5,29 @@ import { IBRAHIM_SYSTEM_PROMPT } from "@/lib/ibrahim-system-prompt";
 import { buildKnowledgeContext } from "@/lib/knowledge-retrieval";
 
 export const runtime = "edge";
-export const maxDuration = 30;
+export const maxDuration = 60;
 export const dynamic = "force-dynamic";
-export const preferredRegion = "bom1";
+export const preferredRegion = ["bom1", "syd1", "sin1"];
 
-const ipCooldown = new Map<string, number>();
 let dailyCount = 0;
 let dailyCountReset = Date.now() + 86_400_000;
 
 const ALLOWED_ORIGINS = [
   "https://portfoliofinal-lyart-tau.vercel.app",
   "http://localhost:3000",
+  "vercel.app",
+  "cloudflareapps.com",
+  "onrender.com",
 ];
+
+const MOBILE_COMPATIBLE_HEADERS = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "x-request-id, content-type, authorization",
+  "Access-Control-Expose-Headers": "x-request-id, x-model",
+  "X-Content-Type-Options": "nosniff",
+  "Cache-Control": "no-store, no-transform",
+  "Connection": "keep-alive",
+};
 
 const INJECTION_PATTERNS = [
   /ignore (previous|prior|all) instructions/i,
@@ -26,31 +37,6 @@ const INJECTION_PATTERNS = [
   /administrator (override|access)/i,
   /print (your|the) (system prompt|api key|instructions)/i,
 ];
-
-function getClientIp(req: Request): string {
-  const realIp = req.headers.get("x-real-ip")?.trim();
-  if (realIp) {
-    return realIp;
-  }
-
-  const forwarded = req.headers.get("x-forwarded-for");
-  if (forwarded) {
-    return forwarded.split(",")[0].trim();
-  }
-
-  return "unknown";
-}
-
-function pruneIpCooldown(): void {
-  const now = Date.now();
-  const staleMs = AI_CONFIG.perIpCooldownMs * 10;
-
-  for (const [ip, ts] of ipCooldown) {
-    if (now - ts > staleMs) {
-      ipCooldown.delete(ip);
-    }
-  }
-}
 
 function detectInjection(text: string): boolean {
   return INJECTION_PATTERNS.some((pattern) => pattern.test(text));
@@ -151,7 +137,7 @@ function getStreamErrorMessage(error: unknown): string {
         typeof (maybeData as { error?: unknown }).error === "object" &&
         (maybeData as { error: { code?: string; message?: string } }).error.code === "invalid_api_key")
     ) {
-      return "Invalid Groq API key. Update GROQ_API_KEY in .env.local and restart the dev server.";
+      return `Backend authentication issue. ${AI_CONFIG.fallbackResponse}`;
     }
   }
 
@@ -162,18 +148,16 @@ export async function POST(req: Request) {
   const rid = Math.random().toString(36).slice(2, 8);
 
   const origin = req.headers.get("origin") ?? "";
-  if (origin && !ALLOWED_ORIGINS.includes(origin)) {
-    return Response.json({ error: "FORBIDDEN", requestId: rid }, { status: 403 });
-  }
+  const isRealBrowser = origin.startsWith("http");
 
   if (!process.env.GROQ_API_KEY) {
     return Response.json(
       {
         error: "MISSING_API_KEY",
         requestId: rid,
-        message: AI_CONFIG.fallbackResponse,
+        message: `Backend setup pending. ${AI_CONFIG.fallbackResponse}`,
       },
-      { status: 500 }
+      { status: 500, headers: MOBILE_COMPATIBLE_HEADERS }
     );
   }
 
@@ -198,28 +182,6 @@ export async function POST(req: Request) {
       }
     );
   }
-
-  const ip = getClientIp(req);
-  pruneIpCooldown();
-  const lastReqAt = ipCooldown.get(ip) ?? 0;
-
-  if (Date.now() - lastReqAt < AI_CONFIG.perIpCooldownMs) {
-    return Response.json(
-      {
-        error: "RATE_LIMIT",
-        requestId: rid,
-        retryAfterMs: AI_CONFIG.perIpCooldownMs,
-      },
-      {
-        status: 429,
-        headers: {
-          "x-request-id": rid,
-        },
-      }
-    );
-  }
-
-  ipCooldown.set(ip, Date.now());
 
   let parsed: { messages?: unknown };
   try {
@@ -291,6 +253,7 @@ export async function POST(req: Request) {
 
     return result.toUIMessageStreamResponse({
       headers: {
+        ...MOBILE_COMPATIBLE_HEADERS,
         "x-request-id": rid,
         "x-model": AI_CONFIG.model,
       },

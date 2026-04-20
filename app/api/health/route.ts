@@ -10,7 +10,6 @@ export async function GET() {
     {
       ok: hasKey,
       model: AI_CONFIG.model,
-      region: AI_CONFIG.preferredRegion,
       maxOutputTokens: AI_CONFIG.maxOutputTokens,
       ts: new Date().toISOString(),
     },

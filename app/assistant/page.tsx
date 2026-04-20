@@ -11,7 +11,7 @@ const FALLBACK_LINES: Record<BannerState, string> = {
   none: "",
   rate_limit: "Thodi der ruko phir try karo. Groq rate limit lag gayi.",
   daily_limit: `Aaj ka quota khatam. ${AI_CONFIG.fallbackResponse}`,
-  groq_down: "Chat backend not ready. Add GROQ_API_KEY in .env.local and restart dev server.",
+  groq_down: `Chat backend needs attention. ${AI_CONFIG.fallbackResponse}`,
 };
 
 function getMessageText(parts: { type: string; text?: string }[] | undefined): string {
