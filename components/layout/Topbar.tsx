@@ -49,6 +49,7 @@ function ThemeToggle() {
 export default function Topbar() {
   return (
     <header
+      className="topbar"
       style={{
         height: 56,
         borderBottom: "1px solid var(--b1)",

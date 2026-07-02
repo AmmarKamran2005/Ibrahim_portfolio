@@ -5,26 +5,33 @@ export interface Developer {
   university: string;
   semester: number;
   stack: string[];
-  values: {
-    philosophy: string;
-    approach: string;
-  };
+  philosophy: string;
   contact: {
     email: string;
     status: "open-to-work";
   };
 }
 
-export type ProjectStatus = "LIVE" | "IN PROGRESS" | "COMPLETE" | "BETA" | "COURSEWORK";
+export type ProjectStatus =
+  | "LIVE"
+  | "RELEASED"
+  | "IN PROGRESS"
+  | "COMPLETE"
+  | "BETA"
+  | "COURSEWORK";
 
 export interface Project {
   id: string;
   title: string;
   fullTitle?: string;
+  /** What the project is, in words anyone understands. Shown next to the name. */
+  plainTitle?: string;
   status: ProjectStatus;
   stack: string[];
   tagline: string;
   href: string;
+  liveUrl?: string;
+  repoUrl?: string;
 }
 
 export type TerminalSegment = { text: string; color?: string };
@@ -38,7 +45,6 @@ export interface TerminalLine {
 export interface TerminalState {
   lines: TerminalLine[];
   history: string[];
-  historyIdx: number;
 }
 
 export type TerminalAction =
@@ -46,5 +52,4 @@ export type TerminalAction =
   | { type: "PUSH_MANY"; lines: TerminalLine[] }
   | { type: "CLEAR" }
   | { type: "LOAD_HISTORY"; history: string[] }
-  | { type: "ADD_HISTORY"; cmd: string }
-  | { type: "SET_HIST_IDX"; idx: number };
+  | { type: "ADD_HISTORY"; cmd: string };

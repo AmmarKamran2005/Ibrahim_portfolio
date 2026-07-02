@@ -163,7 +163,7 @@ export default function ContactPage() {
           }}
         >
           <span style={{ color: "var(--acc)" }}>{'// '}</span>
-          {' Ship first. Polish after. Own the problem, not the code.'}
+          {" Tell me what you're building and what's broken. I'll reply within 24 hours."}
         </div>
       </div>
     </>

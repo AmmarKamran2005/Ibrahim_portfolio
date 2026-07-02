@@ -5,12 +5,12 @@ interface BadgeProps {
 }
 
 export default function Badge({ status }: BadgeProps) {
+  const isGreen = status === "LIVE" || status === "RELEASED";
   const isAmber = status === "IN PROGRESS" || status === "BETA";
 
-  const cls =
-    status === "LIVE" ? "badge badge-live" : isAmber ? "badge badge-wip" : "badge badge-complete";
+  const cls = isGreen ? "badge badge-live" : isAmber ? "badge badge-wip" : "badge badge-complete";
 
-  const dot = status === "LIVE" ? "var(--green)" : isAmber ? "var(--amber)" : "var(--t3)";
+  const dot = isGreen ? "var(--green)" : isAmber ? "var(--amber)" : "var(--t3)";
 
   return (
     <span className={cls}>

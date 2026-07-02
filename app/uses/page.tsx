@@ -7,7 +7,7 @@ const sections = [
     label: "Languages",
     items: [
       { name: "Python 3.12", note: "Primary language — scripting, data, APIs" },
-      { name: "TypeScript", note: "Strict mode. Zero any types." },
+      { name: "TypeScript", note: "Strict mode, no escape hatches" },
       { name: "Java 21", note: "OOP coursework + patterns" },
       { name: "SQL", note: "Postgres + SQLite for local data" },
     ],
@@ -16,16 +16,17 @@ const sections = [
     label: "Frontend",
     items: [
       { name: "Next.js 15", note: "App Router, RSC, Turbopack" },
-      { name: "Tailwind CSS v3", note: "Utility-first + CSS custom properties" },
+      { name: "Tailwind CSS", note: "Utility-first + CSS custom properties" },
       { name: "Framer Motion", note: "LazyMotion + MotionConfig reducedMotion" },
     ],
   },
   {
     label: "AI / LLM",
     items: [
-      { name: "Whisper", note: "Primary offline STT model family" },
-      { name: "Parakeet V3", note: "CPU-friendly speech recognition option" },
-      { name: "VAD (Silero)", note: "Speech/silence segmentation before inference" },
+      { name: "Vercel AI SDK", note: "Streaming LLM apps — chat, tool calls, providers" },
+      { name: "Groq / Gemini", note: "Fast + capable model routing (UET GPT)" },
+      { name: "RAG on Convex", note: "Grounded answers over crawled content" },
+      { name: "EasyOCR", note: "Text extraction engine behind B.L.A.S.T." },
     ],
   },
   {
@@ -78,7 +79,7 @@ export default function UsesPage() {
           Uses
         </h1>
         <p style={{ color: "var(--t2)", fontSize: "0.9rem", lineHeight: 1.6, margin: 0 }}>
-          The tools I reach for daily. Chosen for reliability, not hype.
+          The tools I reach for daily.
         </p>
       </div>
 

@@ -1,25 +1,25 @@
-# Ibrahim Salman - Software that ships
+# Ibrahim Salman - AI tools and automation that do real work
 
-Ibrahim Salman is a Software Engineering student at UET Taxila, specializing in Python automation, OCR systems, local-first LLM tools, and cross-platform desktop applications.
+Ibrahim Salman is a Software Engineering student at UET Taxila, Pakistan, specializing in AI-powered apps (RAG chatbots, LLM tooling), Python automation pipelines, OCR systems, and Next.js/TypeScript web apps.
 
 ## Quick Facts
 - **Name:** Ibrahim Salman
 - **Handle:** @devhms
-- **Location:** Islamabad, PK (UTC+5)
-- **Role:** Software Engineer
+- **Location:** Pakistan (UTC+5)
+- **Role:** Software Engineering student & developer
 - **Status:** Open to internships and freelance work
 - **Contact:** ibrahim.pk848@gmail.com
 - **GitHub:** https://github.com/devhms
 
 ## Featured Projects
-- **B.L.A.S.T.** (Live): OCR automation engine for PDF, PPTX, and image workflows. Built with Python, EasyOCR, and SQLite. Includes a completed 17-bug forensic audit.
-- **Dawn Scraper** (Live): NLP-ready Dawn News articles as structured JSON for corpus training. Built with Python, BeautifulSoup.
-- **Zuban** (Beta): Cross-platform desktop speech-to-text app. Built with Rust + Tauri 2.x + React/TypeScript.
-- **Capital Suite** (Coursework): Banking simulation showcasing OOP patterns (Inheritance, Command Pattern). Built with Java.
-- **typed-to-handwritten** (Active): Synthetic handwriting pipeline for OCR training with a strict quality constraint: zero detectable AI artifacts.
+- **UET GPT** (Live, flagship): A ChatGPT-style AI assistant for University of Engineering and Technology students. Answers questions using real university data via retrieval-augmented generation (RAG). Built with Next.js, Convex (Agent/RAG/Workflow), multi-provider LLM routing (Groq, Google Gemini, Cerebras), Clerk auth, Upstash rate limiting, and a Python Crawl4AI ingestion pipeline. Live at https://uet-gpt.vercel.app
+- **Nightshade** (Released, v3.5.0): A Java 21 tool that protects source code from unauthorized AI training scrapes. Applies eight semantics-preserving obfuscation strategies over an AST so code keeps working for humans and compilers but becomes poisoned as training data. Ships as CLI, GitHub Action, and pre-commit hook.
+- **B.L.A.S.T.** (Live): OCR automation engine — reads text out of PDFs, slide decks, and images into clean Markdown/Word files. Built with Python, EasyOCR, and SQLite, with 160+ tests. Live demo on Streamlit Cloud.
+- **Dawn Scraper** (Complete): Collects Dawn News articles into clean, structured JSON for NLP/ML pipelines. Built with Python and BeautifulSoup.
+- **Capital Suite** (Coursework): Java banking simulation practicing OOP design patterns (inheritance, command pattern, serialization).
 
 ## Philosophy
 "Ship first. Polish after. Own the problem, not the code."
 
 ## Skills
-Python, TypeScript, Rust, Next.js, React, Tauri, OCR (EasyOCR), Web Scraping (BeautifulSoup), UI/UX Design.
+Python, TypeScript, Java, Next.js, React, RAG / LLM apps (Vercel AI SDK, Groq, Gemini), Convex, OCR (EasyOCR), Web Scraping (BeautifulSoup), automation pipelines.

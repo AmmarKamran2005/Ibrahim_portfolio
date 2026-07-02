@@ -19,7 +19,8 @@ const overview = (
       </p>
       <p style={{ color: "var(--t2)", fontSize: "0.875rem", lineHeight: 1.7, margin: 0 }}>
         Anyone building NLP pipelines on Pakistani news data — sentiment models, topic classifiers, summarizers — has
-        no clean data source. They either scrape badly or give up. This tool removes that friction entirely.
+        no clean data source. They either scrape badly or give up. This tool gives them a clean, typed JSON dataset
+        in one command.
       </p>
     </div>
 
@@ -45,12 +46,12 @@ const overview = (
     <div>
       <div className="section-label">Impact / Learnings</div>
       <p style={{ color: "var(--t2)", fontSize: "0.875rem", lineHeight: 1.7, margin: "0 0 0.5rem" }}>
-        Demonstrated that clean data engineering upstream makes every downstream task trivial.
+        Clean data engineering upstream makes downstream tasks much simpler.
         The word_count field alone saves a re-read of the body for any length-filtering step.
       </p>
       <p style={{ color: "var(--t3)", fontSize: "0.875rem", lineHeight: 1.6, margin: 0 }}>
         Would add async fetching with aiohttp for the next version — sequential requests are the
-        bottleneck at scale, and a 10x speed gain is straightforward.
+        bottleneck at scale, and concurrent fetching is low-hanging fruit.
       </p>
     </div>
   </div>
@@ -117,7 +118,7 @@ export default function DawnPage() {
             Dawn Scraper
           </h1>
         </div>
-        <Badge status="LIVE" />
+        <Badge status="COMPLETE" />
       </div>
 
       <ProjectTabs

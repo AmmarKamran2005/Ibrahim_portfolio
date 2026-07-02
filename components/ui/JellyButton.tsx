@@ -7,15 +7,22 @@ interface JellyButtonProps {
   href: string;
   children: React.ReactNode;
   external?: boolean;
+  /** "primary" = filled CTA (use once per view); "ghost" = outlined secondary */
+  variant?: "primary" | "ghost";
 }
 
-export default function JellyButton({ href, children, external = false }: JellyButtonProps) {
+export default function JellyButton({
+  href,
+  children,
+  external = false,
+  variant = "primary",
+}: JellyButtonProps) {
   const shouldReduceMotion = useReducedMotion();
-  const transitionProps = shouldReduceMotion 
-    ? { duration: 0.01 } 
+  const transitionProps = shouldReduceMotion
+    ? { duration: 0.01 }
     : { type: "spring" as const, stiffness: 350, damping: 20 };
 
-  const style = {
+  const base = {
     display: "inline-flex",
     alignItems: "center",
     gap: "0.5rem",
@@ -25,12 +32,24 @@ export default function JellyButton({ href, children, external = false }: JellyB
     fontFamily: "var(--font-geist-mono), monospace",
     fontWeight: 500,
     textDecoration: "none",
-    background: "linear-gradient(135deg, var(--color-cta), #D9480F)",
-    color: "#FFFFFF",
-    border: "none",
     cursor: "pointer",
     letterSpacing: "0.01em",
   };
+
+  const style =
+    variant === "primary"
+      ? {
+          ...base,
+          background: "linear-gradient(135deg, var(--color-cta), #D9480F)",
+          color: "#FFFFFF",
+          border: "1px solid transparent",
+        }
+      : {
+          ...base,
+          background: "transparent",
+          color: "var(--t1)",
+          border: "1px solid var(--b2)",
+        };
 
   if (external) {
     return (

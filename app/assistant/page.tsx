@@ -9,10 +9,16 @@ type BannerState = "none" | "rate_limit" | "daily_limit" | "groq_down";
 
 const FALLBACK_LINES: Record<BannerState, string> = {
   none: "",
-  rate_limit: "Thodi der ruko phir try karo. Groq rate limit lag gayi.",
-  daily_limit: `Aaj ka quota khatam. ${AI_CONFIG.fallbackResponse}`,
+  rate_limit: "The AI is briefly rate-limited. Please wait a moment and try again.",
+  daily_limit: `Today's free quota is used up. ${AI_CONFIG.fallbackResponse}`,
   groq_down: `Chat backend needs attention. ${AI_CONFIG.fallbackResponse}`,
 };
+
+const SUGGESTED_QUESTIONS = [
+  "What is UET GPT and how does it work?",
+  "What's your strongest project?",
+  "Are you available for internships?",
+];
 
 function getMessageText(parts: { type: string; text?: string }[] | undefined): string {
   if (!parts) {
@@ -93,7 +99,7 @@ export default function AssistantPage() {
     <div className="flex flex-col h-[calc(100dvh-9.5rem)] bg-bg2 border border-b1 rounded-xl overflow-hidden">
       <div className="flex items-center gap-3 px-5 py-4 border-b border-b1 bg-bg3 shrink-0">
         <div className="w-8 h-8 rounded-full bg-acc text-bg flex items-center justify-center text-xs font-bold shrink-0">
-          IH
+          IS
         </div>
         <div className="flex-1 min-w-0">
           <p className="text-sm text-t1 font-semibold">Ibrahim GPT</p>
@@ -127,8 +133,21 @@ export default function AssistantPage() {
           <div className="flex flex-col items-center justify-center h-full gap-2 text-center px-4">
             <p className="text-t1 text-base md:text-sm">Salam. I&apos;m Ibrahim GPT.</p>
             <p className="text-t3 text-sm md:text-xs max-w-[280px] md:max-w-xs leading-relaxed">
-              Ask me about projects, stack, goals, and what I am building.
+              Ask about my projects, stack, or availability.
             </p>
+            <div className="flex flex-col gap-2 mt-3 w-full max-w-[320px]">
+              {SUGGESTED_QUESTIONS.map((q) => (
+                <button
+                  key={q}
+                  onClick={() => {
+                    if (!isStreaming) void sendMessage({ text: q });
+                  }}
+                  className="text-xs text-t2 border border-b1 rounded-md px-3 py-2 hover:border-acc/50 hover:text-t1 transition-colors text-left"
+                >
+                  {q}
+                </button>
+              ))}
+            </div>
           </div>
         )}
 

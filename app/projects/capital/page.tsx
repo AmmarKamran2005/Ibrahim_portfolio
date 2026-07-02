@@ -28,8 +28,8 @@ const overview = (
     <div>
       <div className="section-label">Architecture</div>
       <Callout label="Key Decision">
-        The Command pattern for transactions enables undo — not just a design exercise. Every debit and credit
-        is an object that knows how to reverse itself. This is why Command exists.
+        The Command pattern for transactions enables undo. Every debit and credit
+        is an object that knows how to reverse itself.
       </Callout>
       <div className="flow-diagram" style={{ marginTop: "0.875rem" }}>
         {`Account (abstract)
@@ -53,7 +53,7 @@ Bank
       <div className="section-label">Impact / Learnings</div>
       <p style={{ color: "var(--t2)", fontSize: "0.875rem", lineHeight: 1.7, margin: "0 0 0.5rem" }}>
         Crystallized why patterns exist — not as abstractions to memorize, but as solutions to recurring problems
-        that appear naturally when you build something real. The undo stack alone justified the entire Command pattern.
+        that appear naturally once you build something with state and history.
       </p>
       <p style={{ color: "var(--t3)", fontSize: "0.875rem", lineHeight: 1.6, margin: 0 }}>
         Would replace Java serialization with JSON (Jackson) — ObjectOutputStream is fragile across versions
@@ -107,7 +107,7 @@ export default function CapitalPage() {
             Capital Suite
           </h1>
         </div>
-        <Badge status="COMPLETE" />
+        <Badge status="COURSEWORK" />
       </div>
 
       <ProjectTabs

@@ -2,40 +2,121 @@ import type { Project } from "@/types";
 
 export const projects: Project[] = [
   {
+    id: "uet-gpt",
+    title: "UET GPT",
+    plainTitle: "AI assistant for university students",
+    status: "LIVE",
+    stack: ["Next.js", "TypeScript", "Convex", "RAG", "Vercel AI SDK", "Clerk"],
+    tagline:
+      "A ChatGPT-style assistant that answers UET students' questions — admissions, fees, courses — using real university data instead of guessing.",
+    href: "/projects/uet-gpt",
+    liveUrl: "https://uet-gpt.vercel.app",
+    repoUrl: "https://github.com/devhms/uet_gpt",
+  },
+  {
+    id: "nightshade",
+    title: "Nightshade",
+    plainTitle: "Protects source code from AI scraping",
+    status: "RELEASED",
+    stack: ["Java 21", "Maven", "AST", "GitHub Actions", "JUnit 5"],
+    tagline:
+      "A tool that subtly rewrites your code so it still runs perfectly for humans and compilers — but becomes useless as AI training data.",
+    href: "/projects/nightshade",
+    repoUrl: "https://github.com/devhms/nightshade",
+  },
+  {
     id: "blast",
     title: "B.L.A.S.T.",
     fullTitle: "B.L.A.S.T. OCR Engine",
+    plainTitle: "Reads text out of documents (OCR)",
     status: "LIVE",
-    stack: ["Python", "EasyOCR", "Poppler", "Streamlit", "SQLite", "ThreadPoolExecutor"],
-    tagline: "Deterministic OCR pipeline for PDF, PPTX, and images with CLI + Streamlit UI",
+    stack: ["Python", "EasyOCR", "Streamlit", "SQLite"],
+    tagline:
+      "Drop in a PDF, PowerPoint, or image and it extracts the text into clean Markdown/Word files — reliably, even on messy scans.",
     href: "/projects/blast",
+    liveUrl: "https://e92sgmxdkwsrrqvfyujcsn.streamlit.app/",
+    repoUrl: "https://github.com/devhms/OCR",
   },
   {
     id: "dawn",
     title: "Dawn Scraper",
-    status: "LIVE",
-    stack: ["Python", "BeautifulSoup4", "requests", "dataclasses", "JSON"],
-    tagline: "NLP-ready Dawn News articles as structured JSON — no post-processing needed",
+    plainTitle: "News articles as clean, structured data",
+    status: "COMPLETE",
+    stack: ["Python", "BeautifulSoup4", "requests", "JSON"],
+    tagline:
+      "Collects Dawn News articles into clean, structured data files — ready for machine-learning projects with zero cleanup needed.",
     href: "/projects/dawn",
-  },
-  {
-    id: "zuban",
-    title: "Zuban",
-    fullTitle: "Zuban (Handy-based Offline STT)",
-    status: "BETA",
-    stack: ["Tauri", "Rust", "React", "TypeScript", "Whisper", "Parakeet"],
-    tagline: "Cross-platform offline speech-to-text with local models and privacy-first defaults",
-    href: "/projects/zuban",
   },
   {
     id: "capital",
     title: "Capital Suite",
+    plainTitle: "Banking simulation (Java coursework)",
     status: "COURSEWORK",
-    stack: ["Java", "OOP", "Inheritance", "Command Pattern", "Serialization"],
-    tagline: "Banking simulation showcasing OOP patterns: inheritance, command, encapsulation",
+    stack: ["Java", "OOP", "Command Pattern", "Serialization"],
+    tagline:
+      "A banking simulation I built to practice software design: account hierarchies, undoable transactions, and saved state.",
     href: "/projects/capital",
   },
 ];
+
+export const uetGptCode = `// convex/agent.ts (simplified) — RAG answer flow
+// question -> embed -> retrieve university docs -> grounded answer
+
+import { components } from "./_generated/api";
+import { Agent } from "@convex-dev/agent";
+import { rag } from "./rag";
+
+export const uetAgent = new Agent(components.agent, {
+  name: "UET GPT",
+  instructions:
+    "Answer using ONLY the retrieved university context. " +
+    "If the context does not cover it, say so and point to the source page.",
+});
+
+export async function answer(ctx: ActionCtx, question: string) {
+  // 1. Retrieve the most relevant chunks of crawled university content
+  const context = await rag.search(ctx, {
+    namespace: "uet",
+    query: question,
+    limit: 8,
+  });
+
+  // 2. Route to the best available model (Groq -> Gemini -> Cerebras)
+  const model = pickProvider({ preferFast: true });
+
+  // 3. Stream a grounded answer with sources attached
+  return uetAgent.streamText(ctx, {
+    model,
+    prompt: question,
+    context: context.entries,
+  });
+}`;
+
+export const nightshadeCode = `// PoisonPipeline.java (simplified) — semantics-preserving obfuscation
+// Code stays identical for compilers; becomes noise as training data.
+
+public final class PoisonPipeline {
+
+    private final List<Strategy> strategies = List.of(
+        new IdentifierScrambler(),     // rename vars to misleading names
+        new DeadCodeInjector(),        // unreachable-but-plausible branches
+        new CommentPoisoner(),         // misleading doc comments
+        new StringEncoder(),           // encode literals, decode at runtime
+        new ControlFlowFlattener(),    // same logic, scrambled shape
+        new StegoWatermarker()         // provable ownership watermark
+    );
+
+    public Source poison(Source input, double entropyBudget) {
+        var ast = Lexer.parse(input);          // language-aware AST
+        var weighted = EntropyRanker.rank(strategies, entropyBudget);
+
+        for (Strategy s : weighted) {
+            ast = s.apply(ast);
+            Verifier.assertSemanticsPreserved(input, ast); // must still compile + behave
+        }
+        return ast.render();
+    }
+}`;
 
 export const blastCode = `# blast_ocr/main.py (simplified)
 # Navigator layer routes source type -> extraction pipeline
@@ -111,33 +192,6 @@ if __name__ == "__main__":
     with open("dawn_pakistan.json", "w", encoding="utf-8") as f:
         json.dump([asdict(a) for a in articles], f, ensure_ascii=False, indent=2)
     print(f"✓ Scraped {len(articles)} articles")`;
-
-export const zubanCode = `// src-tauri style pseudocode: local transcription path
-// audio chunks -> VAD -> model inference -> text injection
-
-type ModelEngine = "whisper" | "parakeet_v3";
-
-interface TranscribeInput {
-  pcm16: Int16Array;
-  sampleRate: number;
-  engine: ModelEngine;
-}
-
-export async function transcribe(input: TranscribeInput): Promise<string> {
-  const voiceOnly = applyVad(input.pcm16, input.sampleRate);
-  if (voiceOnly.length === 0) return "";
-
-  if (input.engine === "parakeet_v3") {
-    return runParakeet(voiceOnly, input.sampleRate);
-  }
-
-  return runWhisper(voiceOnly, input.sampleRate);
-}
-
-function applyVad(audio: Int16Array, sr: number): Int16Array {
-  // Placeholder: Silero-style VAD trim window
-  return audio;
-}`;
 
 export const capitalCode = `// BankingSystem.java — Capital Suite
 // OOP patterns: Inheritance, Command, Encapsulation, Serialization

@@ -54,14 +54,12 @@ function reducer(state: TerminalState, action: TerminalAction): TerminalState {
     case "CLEAR":
       return { ...state, lines: [] };
     case "LOAD_HISTORY":
-      return { ...state, history: action.history, historyIdx: -1 };
+      return { ...state, history: action.history };
     case "ADD_HISTORY":
-      if (!action.cmd.trim() || state.history[0] === action.cmd)
-        return { ...state, historyIdx: -1 };
+      if (!action.cmd.trim() || state.history[0] === action.cmd) return state;
       return {
         ...state,
         history: [action.cmd, ...state.history].slice(0, MAX_HISTORY),
-        historyIdx: -1,
       };
     default:
       return state;
@@ -71,7 +69,6 @@ function reducer(state: TerminalState, action: TerminalAction): TerminalState {
 const initialState: TerminalState = {
   lines: [],
   history: [],
-  historyIdx: -1,
 };
 
 // ══════════════════════════════════════════════════════════════════════════════
@@ -92,9 +89,10 @@ const CMD_LIST = [
   "theme dark",
   "theme light",
   "theme system",
+  "open uet-gpt",
+  "open nightshade",
   "open blast",
   "open dawn",
-  "open zuban",
   "open capital",
   "open about",
   "open contact",
@@ -774,8 +772,8 @@ export default function TerminalEmulator() {
           </span>
         </div>
 
-        {/* Scrollable output */}
-        <div className="term-body" role="log" aria-live="polite">
+        {/* Scrollable output (announcements come from the dedicated live region below) */}
+        <div className="term-body" role="log" aria-live="off">
           {/* Typewriter welcome */}
           {welcomeLines.map((line, i) => (
             <div
@@ -893,8 +891,7 @@ export default function TerminalEmulator() {
               autoCapitalize="none"
               spellCheck={false}
               inputMode="text"
-              tabIndex={-1}
-              aria-hidden="true"
+              aria-label="Terminal command input"
               style={{
                 position: "fixed",
                 top: "50%",
@@ -912,7 +909,7 @@ export default function TerminalEmulator() {
 
         {/* Layer 7: ARIA live region (screen-reader only) */}
         <div
-          aria-live="assertive"
+          aria-live="polite"
           aria-atomic="true"
           aria-label="Terminal output"
           style={{

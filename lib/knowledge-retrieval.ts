@@ -82,6 +82,18 @@ function keywordBoost(query: string, doc: KnowledgeDoc): number {
   const text = `${doc.title} ${doc.content}`.toLowerCase();
 
   const boosts: Array<{ test: boolean; score: number }> = [
+    {
+      test:
+        /uet|gpt|chatbot|assistant|rag|convex|llm|university|student/.test(q) &&
+        text.includes("uet gpt"),
+      score: 0.3,
+    },
+    {
+      test:
+        /nightshade|poison|obfuscat|scrap|ast|protect|watermark/.test(q) &&
+        text.includes("nightshade"),
+      score: 0.28,
+    },
     { test: /blast|ocr|easyocr|sqlite|forensic|audit/.test(q) && text.includes("blast"), score: 0.28 },
     { test: /zuban|tauri|rust|speech|stt|desktop/.test(q) && text.includes("zuban"), score: 0.28 },
     {

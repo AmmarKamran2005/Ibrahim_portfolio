@@ -11,7 +11,7 @@ const securityHeaders = [
   },
   {
     key: "X-Frame-Options",
-    value: "SAMEORIGIN",
+    value: "DENY",
   },
   {
     key: "X-Content-Type-Options",
@@ -28,7 +28,7 @@ const nextConfig: NextConfig = {
   outputFileTracingRoot: process.cwd(),
   experimental: {
     // ppr: "incremental", // Disabled: Requires Next.js Canary
-    optimizePackageImports: ["gsap", "lucide-react", "@gsap/react"],
+    optimizePackageImports: ["lucide-react"],
     reactCompiler: true,
   },
   async headers() {

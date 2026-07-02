@@ -9,16 +9,11 @@ export const maxDuration = 60;
 export const dynamic = "force-dynamic";
 export const preferredRegion = ["bom1", "syd1", "sin1"];
 
+// Soft cap only: this counter lives in per-isolate edge memory, so it resets on
+// cold starts and is tracked per region. Real quota enforcement would need
+// shared storage (e.g. Upstash) — acceptable trade-off for a portfolio chat.
 let dailyCount = 0;
 let dailyCountReset = Date.now() + 86_400_000;
-
-const ALLOWED_ORIGINS = [
-  "https://portfoliofinal-lyart-tau.vercel.app",
-  "http://localhost:3000",
-  "vercel.app",
-  "cloudflareapps.com",
-  "onrender.com",
-];
 
 const MOBILE_COMPATIBLE_HEADERS = {
   "Access-Control-Allow-Origin": "*",
@@ -26,8 +21,11 @@ const MOBILE_COMPATIBLE_HEADERS = {
   "Access-Control-Expose-Headers": "x-request-id, x-model",
   "X-Content-Type-Options": "nosniff",
   "Cache-Control": "no-store, no-transform",
-  "Connection": "keep-alive",
 };
+
+export function OPTIONS() {
+  return new Response(null, { status: 204, headers: MOBILE_COMPATIBLE_HEADERS });
+}
 
 const INJECTION_PATTERNS = [
   /ignore (previous|prior|all) instructions/i,
@@ -147,9 +145,6 @@ function getStreamErrorMessage(error: unknown): string {
 export async function POST(req: Request) {
   const rid = Math.random().toString(36).slice(2, 8);
 
-  const origin = req.headers.get("origin") ?? "";
-  const isRealBrowser = origin.startsWith("http");
-
   if (!process.env.GROQ_API_KEY) {
     return Response.json(
       {
@@ -176,9 +171,7 @@ export async function POST(req: Request) {
       },
       {
         status: 429,
-        headers: {
-          "x-request-id": rid,
-        },
+        headers: { ...MOBILE_COMPATIBLE_HEADERS, "x-request-id": rid },
       }
     );
   }
@@ -187,19 +180,28 @@ export async function POST(req: Request) {
   try {
     parsed = (await req.json()) as { messages?: unknown };
   } catch {
-    return Response.json({ error: "INVALID_JSON", requestId: rid }, { status: 400 });
+    return Response.json(
+      { error: "INVALID_JSON", requestId: rid },
+      { status: 400, headers: MOBILE_COMPATIBLE_HEADERS }
+    );
   }
 
   const rawMessages = parsed.messages;
   if (!Array.isArray(rawMessages) || rawMessages.length === 0) {
-    return Response.json({ error: "BAD_REQUEST", requestId: rid }, { status: 400 });
+    return Response.json(
+      { error: "BAD_REQUEST", requestId: rid },
+      { status: 400, headers: MOBILE_COMPATIBLE_HEADERS }
+    );
   }
 
   const messages = rawMessages.filter((m): m is UIMessage => !!m && typeof m === "object") as UIMessage[];
   const trimmed = messages.slice(-AI_CONFIG.maxHistoryTurns);
 
   if (trimmed.length === 0) {
-    return Response.json({ error: "BAD_REQUEST", requestId: rid }, { status: 400 });
+    return Response.json(
+      { error: "BAD_REQUEST", requestId: rid },
+      { status: 400, headers: MOBILE_COMPATIBLE_HEADERS }
+    );
   }
 
   const payloadChars = trimmed.reduce((sum, message) => sum + getMessageText(message).length, 0);
@@ -210,7 +212,7 @@ export async function POST(req: Request) {
         requestId: rid,
         message: "Message too long.",
       },
-      { status: 413 }
+      { status: 413, headers: MOBILE_COMPATIBLE_HEADERS }
     );
   }
 
@@ -226,14 +228,9 @@ export async function POST(req: Request) {
         requestId: rid,
         message: "I cannot help with that request.",
       },
-      { status: 400 }
+      { status: 400, headers: MOBILE_COMPATIBLE_HEADERS }
     );
   }
-
-  const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), AI_CONFIG.upstreamTimeoutMs);
-
-  dailyCount += 1;
 
   try {
     const groundedSystem = `${IBRAHIM_SYSTEM_PROMPT}\n\nKnowledge context (highest priority factual source):\n${buildKnowledgeContext(
@@ -248,8 +245,12 @@ export async function POST(req: Request) {
       messages: modelMessages,
       maxOutputTokens: AI_CONFIG.maxOutputTokens,
       temperature: 0.65,
-      abortSignal: controller.signal,
+      abortSignal: AbortSignal.timeout(AI_CONFIG.upstreamTimeoutMs),
     });
+
+    // Count against the daily cap only once a stream response is actually returned,
+    // so failed/rate-limited requests don't erode the quota.
+    dailyCount += 1;
 
     return result.toUIMessageStreamResponse({
       headers: {
@@ -269,18 +270,18 @@ export async function POST(req: Request) {
           retryAfterMs: retryAfterSeconds * 1000,
           message: `Groq rate limit hit. ${AI_CONFIG.fallbackResponse}`,
         },
-        { status: 429 }
+        { status: 429, headers: MOBILE_COMPATIBLE_HEADERS }
       );
     }
 
-    if (error instanceof Error && error.name === "AbortError") {
+    if (error instanceof Error && (error.name === "AbortError" || error.name === "TimeoutError")) {
       return Response.json(
         {
           error: "TIMEOUT",
           requestId: rid,
           message: AI_CONFIG.fallbackResponse,
         },
-        { status: 503 }
+        { status: 503, headers: MOBILE_COMPATIBLE_HEADERS }
       );
     }
 
@@ -290,9 +291,7 @@ export async function POST(req: Request) {
         requestId: rid,
         message: AI_CONFIG.fallbackResponse,
       },
-      { status: 500 }
+      { status: 500, headers: MOBILE_COMPATIBLE_HEADERS }
     );
-  } finally {
-    clearTimeout(timeoutId);
   }
 }

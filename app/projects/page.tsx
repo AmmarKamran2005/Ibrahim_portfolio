@@ -6,7 +6,7 @@ import { projects } from "@/lib/projects";
 export const metadata: Metadata = {
   title: "Projects",
   description:
-    "Real Python and TypeScript projects by Ibrahim Salman — OCR systems, automation pipelines, and local-first tooling.",
+    "Real, shipped projects by Ibrahim Salman — a live AI assistant for university students, a code-protection tool, OCR systems, and automation pipelines.",
 };
 
 export default function ProjectsPage() {
@@ -25,7 +25,7 @@ export default function ProjectsPage() {
           Projects
         </h1>
         <p style={{ color: "var(--t2)", fontSize: "0.9rem", lineHeight: 1.6, margin: 0 }}>
-          Real things built to solve real problems.
+          Five projects — two live demos and a released CLI tool.
         </p>
       </div>
 
@@ -69,8 +69,10 @@ export default function ProjectsPage() {
                 >
                   {p.title}
                 </h2>
-                {p.fullTitle && (
-                  <div style={{ fontSize: "0.75rem", color: "var(--t3)" }}>{p.fullTitle}</div>
+                {(p.plainTitle ?? p.fullTitle) && (
+                  <div style={{ fontSize: "0.75rem", color: "var(--t3)" }}>
+                    {p.plainTitle ?? p.fullTitle}
+                  </div>
                 )}
               </div>
               <Badge status={p.status} />
@@ -89,7 +91,6 @@ export default function ProjectsPage() {
               {p.stack.map((tech) => (
                 <span
                   key={tech}
-                  className="bento-tag"
                   style={{
                     fontSize: "0.6875rem",
                     color: "var(--t3)",

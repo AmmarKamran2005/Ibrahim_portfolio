@@ -24,23 +24,10 @@ export default function StatusBar() {
       <div style={{ display: "flex", alignItems: "center", gap: "1rem" }}>
         <span>⎇ main</span>
         <span>✓ 0 errors</span>
-        <span>Python 3.12</span>
+        <span>TypeScript · strict</span>
       </div>
       <div style={{ display: "flex", alignItems: "center", gap: "1rem" }}>
         <span>PKT {time}</span>
-        <span style={{ display: "flex", alignItems: "center", gap: "0.375rem" }}>
-          <span
-            style={{
-              display: "inline-block",
-              width: 6,
-              height: 6,
-              borderRadius: "50%",
-              background: "var(--bg)",
-              opacity: 0.8,
-            }}
-          />
-          Open to work
-        </span>
       </div>
     </div>
   );

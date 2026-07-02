@@ -106,10 +106,10 @@ export const handlers: Record<string, CommandHandler> = {
   whoami: () => [
     [
       { text: "Ibrahim Salman", color: "var(--term-t1)" },
-      { text: " — CS student & builder", color: "var(--term-t2)" },
+      { text: " — SE student & builder", color: "var(--term-t2)" },
     ],
     [{ text: "  UET Taxila · Semester 2 of 8 · Islamabad, PK", color: "var(--term-t3)" }],
-    [{ text: "  Python · Next.js · TypeScript · Tauri · OCR", color: "var(--term-t2)" }],
+    [{ text: "  Python · Next.js · TypeScript · RAG/LLM apps · Java · OCR", color: "var(--term-t2)" }],
     [{ text: "  Currently: open to internships & collaborations", color: "var(--term-green)" }],
   ],
 
@@ -117,9 +117,10 @@ export const handlers: Record<string, CommandHandler> = {
     if (args[0] === "projects/") {
       return [
         [
+          { text: "uet-gpt/  ", color: "var(--term-acc)" },
+          { text: "nightshade/  ", color: "var(--term-acc)" },
           { text: "blast/  ", color: "var(--term-acc)" },
           { text: "dawn/  ", color: "var(--term-acc)" },
-          { text: "zuban/  ", color: "var(--term-acc)" },
           { text: "capital/", color: "var(--term-acc)" },
         ],
         [{ text: "  Use `open <name>` to navigate to any project.", color: "var(--term-t3)" }],
@@ -151,9 +152,9 @@ export const handlers: Record<string, CommandHandler> = {
   "cat readme.md": () => [
     [{ text: "# Ibrahim Salman", color: "var(--term-t1)" }],
     [{ text: "" }],
-    [{ text: "CS student at UET Taxila building things that matter.", color: "var(--term-t2)" }],
-    [{ text: "Focused on AI/ML tooling, full-stack web apps, and", color: "var(--term-t2)" }],
-    [{ text: "financial data systems.", color: "var(--term-t2)" }],
+    [{ text: "SE student at UET Taxila. I build AI tools and", color: "var(--term-t2)" }],
+    [{ text: "automation that do real work: RAG chatbots, OCR", color: "var(--term-t2)" }],
+    [{ text: "pipelines, and full-stack web apps.", color: "var(--term-t2)" }],
     [{ text: "" }],
     [
       { text: "→ ", color: "var(--term-acc)" },
@@ -224,7 +225,7 @@ export const handlers: Record<string, CommandHandler> = {
     ],
     [
       { text: "  stack:      ", color: "var(--term-t3)" },
-      { text: "Python · Next.js · TS · Tauri · OCR", color: "var(--term-t2)" },
+      { text: "Python · Next.js · TS · RAG · OCR", color: "var(--term-t2)" },
     ],
     [
       { text: "  cpu:        ", color: "var(--term-t3)" },
@@ -300,9 +301,11 @@ export const handlers: Record<string, CommandHandler> = {
   open: (args, { router }) => {
     const target = args[0];
     const routes: Record<string, string> = {
+      "uet-gpt": "/projects/uet-gpt",
+      uetgpt: "/projects/uet-gpt",
+      nightshade: "/projects/nightshade",
       blast: "/projects/blast",
       dawn: "/projects/dawn",
-      zuban: "/projects/zuban",
       capital: "/projects/capital",
       projects: "/projects",
       about: "/about",
@@ -323,7 +326,7 @@ export const handlers: Record<string, CommandHandler> = {
     return [
       [
         {
-          text: `open: unknown page '${target}'. Try: blast dawn zuban capital about contact uses assistant`,
+          text: `open: unknown page '${target}'. Try: uet-gpt nightshade blast dawn capital about contact uses assistant`,
           color: "var(--term-red)",
         },
       ],
@@ -339,7 +342,7 @@ export const handlers: Record<string, CommandHandler> = {
     [{ text: "ibrahim is not in the sudoers file.", color: "var(--term-red)" }],
     [
       {
-        text: "This incident will not be reported. (relax — it's a portfolio)",
+        text: "This incident will not be reported.",
         color: "var(--term-t3)",
       },
     ],

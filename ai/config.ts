@@ -6,5 +6,5 @@ export const AI_CONFIG = {
   upstreamTimeoutMs: 25000,
   dailySoftCap: 800,
   fallbackResponse:
-    "Yaar, backend issue aa gaya. You can still reach me at ibrahim.pk848@gmail.com and I will get back to you.",
+    "Something went wrong on the backend. You can still reach me at ibrahim.pk848@gmail.com and I will get back to you.",
 } as const;

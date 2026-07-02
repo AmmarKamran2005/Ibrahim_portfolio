@@ -6,17 +6,8 @@ import Badge from "@/components/ui/Badge";
 import { projects } from "@/lib/projects";
 import { cn } from "@/lib/utils";
 
-const ASSISTANT_TAGLINES = [
-  "Ask about projects, stack, and how I build.",
-  "Rate-limited and production-hardened for free-tier reality.",
-];
-
 const proofLineById: Record<string, string> = {
-  blast:
-    "17 forensic bugs found and fixed post-audit. Three input formats. Exponential backoff retry logic.",
-  zuban:
-    "Full audio pipeline: cpal -> rubato -> VAD -> Whisper/Parakeet/Moonshine. CI/CD across macOS, Windows, Linux.",
-  dawn: "Structured JSON output for NLP training. Feeds the PakE dialect corpus pipeline.",
+  "uet-gpt": "Live at uet-gpt.vercel.app — sign-in, rate limiting, error monitoring, automated tests.",
 };
 
 function BentoCard({
@@ -67,43 +58,43 @@ function BentoCard({
 }
 
 export default function BentoGrid() {
+  const pUetGpt = projects.find((p) => p.id === "uet-gpt");
+  const pNightshade = projects.find((p) => p.id === "nightshade");
   const pBlast = projects.find((p) => p.id === "blast");
   const pDawn = projects.find((p) => p.id === "dawn");
-  const pZuban = projects.find((p) => p.id === "zuban");
-  const pCapital = projects.find((p) => p.id === "capital");
 
-  if (!pBlast || !pDawn || !pZuban || !pCapital) return null;
+  if (!pUetGpt || !pNightshade || !pBlast || !pDawn) return null;
 
   return (
     <div className="grid grid-cols-1 md:grid-cols-12 gap-6 mt-12 mb-20 transition-all duration-500">
-      {/* 
-          LAYOUT ARCHITECTURE (DESKTOP):
-          Row 1: [ Project 0 (8x2) ] [ About (4x1)  ]
-          Row 2: [ (Proj 0 cont.)   ] [ Status (4x1) ]
-          Row 3: [ Project 1 (4x1) ] [ Project 2 (4x1) ] [ Terminal (4x1) ]
-          Row 4: [ Project 3 (8x1) ] [ Philosophy (4x1) ]
+      {/*
+          LAYOUT (DESKTOP):
+          Row 1-2: [ UET GPT featured (8x2) ] [ About (4x1) / Status (4x1) ]
+          Row 3:   [ Nightshade (4) ] [ B.L.A.S.T. (4) ] [ Assistant (4) ]
+          Row 4:   [ Dawn Scraper (8) ] [ Philosophy (4) ]
       */}
 
-      {/* Row 1 & 2: Anchor Spotlight */}
+      {/* Featured: UET GPT */}
       <BentoCard
-        href={pBlast.href}
+        href={pUetGpt.href}
         anchor
         className="col-span-full md:col-span-8 md:row-span-2"
-        ariaLabel={`Featured Project: ${pBlast.title}`}
+        ariaLabel={`Featured Project: ${pUetGpt.title}`}
       >
         <div className="flex justify-between items-start mb-4">
-          <Badge status={pBlast.status} />
+          <Badge status={pUetGpt.status} />
           <span className="text-[10px] font-mono opacity-40 uppercase tracking-widest">
             Featured
           </span>
         </div>
-        <h3 className="text-4xl font-bold tracking-tight mb-4 group-hover/card:text-acc transition-colors">
-          {pBlast.title}
+        <h3 className="text-4xl font-bold tracking-tight mb-1 group-hover/card:text-acc transition-colors">
+          {pUetGpt.title}
         </h3>
-        <p className="text-lg text-t2 leading-relaxed mb-8 max-w-lg">{pBlast.tagline}</p>
-        <p className="text-xs text-t3 mt-[-1.25rem] mb-6">{proofLineById[pBlast.id] ?? ""}</p>
+        <p className="text-sm font-mono text-t3 mb-3">{pUetGpt.plainTitle}</p>
+        <p className="text-lg text-t2 leading-relaxed mb-6 max-w-lg">{pUetGpt.tagline}</p>
+        <p className="text-xs text-t3 mb-6">{proofLineById[pUetGpt.id]}</p>
         <div className="mt-auto flex flex-wrap gap-2 pt-4 border-t border-b1/30">
-          {pBlast.stack.map((tech) => (
+          {pUetGpt.stack.map((tech) => (
             <span
               key={tech}
               className="px-3 py-1 bg-bg3/50 border border-b1 rounded-lg text-xs font-mono text-t3"
@@ -114,79 +105,59 @@ export default function BentoGrid() {
         </div>
       </BentoCard>
 
-      {/* About Card: Restoring Code Snippet Feel */}
+      {/* About — plain English, no code metaphor */}
       <BentoCard href="/about" className="col-span-full md:col-span-4" ariaLabel="About Ibrahim">
         <span className="text-[10px] font-mono opacity-40 uppercase tracking-widest mb-3 block">
-          identity.ts
+          About
         </span>
-        <div className="font-mono text-[13px] leading-relaxed text-t2 overflow-hidden">
-          <span className="text-t3">export const </span>
-          <span className="text-t1">ibrahim</span>
-          <span className="text-t3"> = {"{"}</span>
-          <br />
-          <span className="text-t3 pl-4">status: </span>
-          <span className="text-green">&quot;active&quot;</span>,
-          <br />
-          <span className="text-t3 pl-4">role: </span>
-          <span className="text-acc">&quot;developer&quot;</span>
-          <br />
-          <span className="text-t3">{"}"}</span>
-        </div>
-      </BentoCard>
-
-      {/* Status Card */}
-      <BentoCard className="col-span-full md:col-span-4" ariaLabel="Current Status">
-        <span className="text-[10px] font-mono opacity-40 uppercase tracking-widest mb-3 block">
-          Live Update
-        </span>
-        <div className="flex items-center gap-3">
-          <div className="w-2 h-2 rounded-full bg-green animate-pulse" />
-          <span className="text-sm font-medium text-t1">Open to Internships</span>
-        </div>
-        <p className="text-xs text-t3 mt-3 leading-relaxed">
-          Specializing in Python scrapers, Next.js, and Local LLM systems.
+        <p className="text-sm text-t1 leading-relaxed">
+          I&apos;m Ibrahim Salman — a software engineering student at UET Taxila. Two live apps, a
+          released CLI tool, and more on the way.
+        </p>
+        <p className="text-xs text-t3 mt-auto group-hover/card:text-t2 transition-colors">
+          More about me →
         </p>
       </BentoCard>
 
-      {/* Row 3: Modular Trio */}
-      <BentoCard
-        href={pDawn.href}
-        className="col-span-full md:col-span-4"
-        ariaLabel={`Project: ${pDawn.title}`}
-      >
-        <div className="flex justify-between items-start">
-          <h4 className="text-lg font-semibold">{pDawn.title}</h4>
-          <Badge status={pDawn.status} />
-        </div>
-        <p className="text-sm text-t2 line-clamp-2 mt-2">{pDawn.tagline}</p>
-        <p className="text-xs text-t3 mt-1">{proofLineById[pDawn.id] ?? ""}</p>
-      </BentoCard>
-
-      <BentoCard
-        href={pZuban.href}
-        className="col-span-full md:col-span-4"
-        ariaLabel={`Project: ${pZuban.title}`}
-      >
-        <div className="flex justify-between items-start">
-          <h4 className="text-lg font-semibold">{pZuban.title}</h4>
-          <Badge status={pZuban.status} />
-        </div>
-        <p className="text-sm text-t2 line-clamp-2 mt-2">{pZuban.tagline}</p>
-        <p className="text-xs text-t3 mt-1">{proofLineById[pZuban.id] ?? ""}</p>
-      </BentoCard>
-
-      <BentoCard
-        href="/terminal"
-        className="col-span-full md:col-span-4"
-        ariaLabel="Interactive Terminal"
-      >
-        <span className="text-[10px] font-mono opacity-40 uppercase tracking-widest mb-2 block">
-          Console
+      {/* Status */}
+      <BentoCard className="col-span-full md:col-span-4" ariaLabel="Current Status">
+        <span className="text-[10px] font-mono opacity-40 uppercase tracking-widest mb-3 block">
+          Availability
         </span>
-        <div className="font-mono text-xs text-acc group-hover/card:translate-x-1 transition-transform">
-          $ uptime --pretty
+        <div className="flex items-center gap-3">
+          <div className="w-2 h-2 rounded-full bg-green animate-pulse" />
+          <span className="text-sm font-medium text-t1">Open to Internships &amp; Freelance</span>
         </div>
-        <p className="text-xs text-t2 mt-1">up 4 days, 12 hours, 14 mins</p>
+        <p className="text-xs text-t3 mt-3 leading-relaxed">
+          AI chatbots (RAG) · automation pipelines · OCR — Python, TypeScript, Java.
+        </p>
+      </BentoCard>
+
+      {/* Row 3 */}
+      <BentoCard
+        href={pNightshade.href}
+        className="col-span-full md:col-span-4"
+        ariaLabel={`Project: ${pNightshade.title}`}
+      >
+        <div className="flex justify-between items-start">
+          <h4 className="text-lg font-semibold">{pNightshade.title}</h4>
+          <Badge status={pNightshade.status} />
+        </div>
+        <p className="text-xs font-mono text-t3">{pNightshade.plainTitle}</p>
+        <p className="text-sm text-t2 line-clamp-2">{pNightshade.tagline}</p>
+      </BentoCard>
+
+      <BentoCard
+        href={pBlast.href}
+        className="col-span-full md:col-span-4"
+        ariaLabel={`Project: ${pBlast.title}`}
+      >
+        <div className="flex justify-between items-start">
+          <h4 className="text-lg font-semibold">{pBlast.title}</h4>
+          <Badge status={pBlast.status} />
+        </div>
+        <p className="text-xs font-mono text-t3">{pBlast.plainTitle}</p>
+        <p className="text-sm text-t2 line-clamp-2">{pBlast.tagline}</p>
       </BentoCard>
 
       <BentoCard
@@ -197,26 +168,26 @@ export default function BentoGrid() {
         <span className="text-[10px] font-mono opacity-40 uppercase tracking-widest mb-2 block">
           Assistant
         </span>
-        <div className="font-mono text-xs text-acc group-hover/card:translate-x-1 transition-transform">
-          $ open assistant
-        </div>
-        <p className="text-xs text-t2 mt-1">{ASSISTANT_TAGLINES[0]}</p>
-        <p className="text-[11px] text-t3 mt-1">{ASSISTANT_TAGLINES[1]}</p>
+        <p className="text-sm text-t1 font-medium">Ask my AI assistant anything</p>
+        <p className="text-xs text-t2 mt-1 leading-relaxed">
+          A live demo of my LLM work — ask about projects, stack, and availability.
+        </p>
       </BentoCard>
 
-      {/* Row 4: Final Asymmetry */}
+      {/* Row 4 */}
       <BentoCard
-        href={pCapital.href}
+        href={pDawn.href}
         className="col-span-full md:col-span-8"
-        ariaLabel={`Project: ${pCapital.title}`}
+        ariaLabel={`Project: ${pDawn.title}`}
       >
         <div className="flex justify-between items-start mb-2">
-          <h4 className="text-xl font-bold">{pCapital.title}</h4>
-          <Badge status={pCapital.status} />
+          <h4 className="text-xl font-bold">{pDawn.title}</h4>
+          <Badge status={pDawn.status} />
         </div>
-        <p className="text-sm text-t2 max-w-sm">{pCapital.tagline}</p>
+        <p className="text-xs font-mono text-t3 mb-1">{pDawn.plainTitle}</p>
+        <p className="text-sm text-t2 max-w-sm">{pDawn.tagline}</p>
         <div className="mt-4 flex gap-2">
-          {pCapital.stack.slice(0, 4).map((s) => (
+          {pDawn.stack.slice(0, 4).map((s) => (
             <span key={s} className="text-[10px] font-mono text-t3 opacity-60">
               #{s}
             </span>
@@ -229,7 +200,7 @@ export default function BentoGrid() {
           Philosophy
         </span>
         <blockquote className="border-l-2 border-acc pl-3 italic text-sm text-t2">
-          &quot;Discipline equals freedom.&quot;
+          &quot;Ship first. Polish after. Own the problem, not the code.&quot;
         </blockquote>
       </BentoCard>
     </div>

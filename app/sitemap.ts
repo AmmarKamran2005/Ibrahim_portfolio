@@ -4,9 +4,10 @@ const routes = [
   "",
   "/about",
   "/projects",
+  "/projects/uet-gpt",
+  "/projects/nightshade",
   "/projects/blast",
   "/projects/dawn",
-  "/projects/zuban",
   "/projects/capital",
   "/uses",
   "/contact",
@@ -18,7 +19,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = "https://portfoliofinal-lyart-tau.vercel.app";
   // Static date — update this when content changes rather than using new Date()
   // which would mark every page as modified on every deployment.
-  const lastModified = new Date("2026-04-04");
+  const lastModified = new Date("2026-07-02");
 
   return routes.map((route) => ({
     url: `${baseUrl}${route}`,

@@ -14,5 +14,8 @@ export function middleware(_request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!api|_next/static|_next/image|favicon.ico|sitemap.xml|robots.txt).*)"],
+  // og-image.png and llms.txt must stay cross-origin readable (link unfurlers, AI crawlers)
+  matcher: [
+    "/((?!api|_next/static|_next/image|icon.svg|sitemap.xml|robots.txt|og-image.png|llms.txt).*)",
+  ],
 };

@@ -2,12 +2,12 @@ import type { Metadata } from "next";
 import { highlight } from "sugar-high";
 
 export const metadata: Metadata = {
-  title: "about.ts",
-  description: "Ibrahim Salman — exported as a TypeScript module.",
+  title: "About",
+  description:
+    "Ibrahim Salman — software engineering student at UET Taxila building AI tools, automation pipelines, and OCR systems.",
 };
 
-const SOURCE = `// about.ts — export me like a module
-// Last updated: March 2026
+const SOURCE = `// about.ts — the same bio, as a module
 
 export const ibrahim = {
   name:        "Ibrahim Salman",
@@ -15,11 +15,8 @@ export const ibrahim = {
   location:    "Islamabad, PK",   // UTC+5
   university:  "UET Taxila",
   semester:    2,
-  stack: ["Python","Next.js","TypeScript","Tauri","OCR"],
-  values: {
-    philosophy: "Discipline equals freedom",
-    approach:   "Ship first. Polish after.",
-  },
+  stack: ["Python","TypeScript","Next.js","Java","RAG/LLM apps","OCR"],
+  philosophy:  "Ship first. Polish after.",
   contact: {
     email:  "ibrahim.pk848@gmail.com",
     status: "open-to-work" as const
@@ -28,7 +25,7 @@ export const ibrahim = {
 
 export default function AboutPage() {
   const highlighted = highlight(SOURCE);
-  const HIGHLIGHTED_LINES = [4, 22];
+  const HIGHLIGHTED_LINES = [4, 10];
 
   // Cursor and line highlight logic — no runtime string manipulation
   const highlightStyles = (
@@ -50,17 +47,51 @@ export default function AboutPage() {
       <div style={{ marginBottom: "1.75rem" }}>
         <h1
           style={{
-            fontSize: "1.25rem",
+            fontSize: "1.5rem",
             fontFamily: "var(--font-geist-mono), monospace",
             fontWeight: 700,
             color: "var(--t1)",
             margin: "0 0 0.375rem",
           }}
         >
-          about.ts
+          About
         </h1>
-        <p style={{ color: "var(--t3)", fontSize: "0.8125rem", margin: 0 }}>
-          An honest export. Check the types.
+      </div>
+
+      {/* Prose bio — readable by everyone, not just developers */}
+      <div
+        style={{
+          background: "var(--bg2)",
+          border: "1px solid var(--b1)",
+          borderRadius: "12px",
+          boxShadow: "var(--shadow-sm)",
+          padding: "1.5rem",
+          marginBottom: "1.5rem",
+        }}
+      >
+        <p
+          style={{
+            color: "var(--t1)",
+            fontSize: "0.9375rem",
+            lineHeight: 1.75,
+            margin: "0 0 1rem",
+          }}
+        >
+          I&apos;m Ibrahim Salman, a software engineering student at UET Taxila, based in
+          Islamabad, Pakistan. I build AI-powered apps and automation that do real work. My
+          flagship is <strong>UET GPT</strong>, a live AI assistant that answers university
+          students&apos; questions using data crawled from university sources. I&apos;ve also
+          shipped an OCR engine that reads text out of documents, a tool that protects source code
+          from AI scraping, and several automation pipelines.
+        </p>
+        <p style={{ color: "var(--t2)", fontSize: "0.9375rem", lineHeight: 1.75, margin: 0 }}>
+          I work mainly in Python, TypeScript, and Java, and I care about the unglamorous parts
+          that make software trustworthy: tests, rate limits, error handling, and honest docs.
+          I&apos;m open to internships and freelance work —{" "}
+          <a href="mailto:ibrahim.pk848@gmail.com" style={{ color: "var(--acc)" }}>
+            email me
+          </a>
+          .
         </p>
       </div>
 
@@ -124,9 +155,6 @@ export default function AboutPage() {
           gap: "1.5rem",
         }}
       >
-        <span>
-          <span style={{ color: "var(--t3)" }}>roll: </span>25-SE-33
-        </span>
         <span>
           <span style={{ color: "var(--t3)" }}>semester: </span>2 of 8
         </span>

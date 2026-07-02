@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils";
 const navItems = [
   { href: "/", label: "Home", icon: Home },
   { href: "/projects", label: "Projects", icon: FolderOpen },
-  { href: "/about", label: "about.ts", icon: User },
+  { href: "/about", label: "About", icon: User },
   { href: "/uses", label: "Uses", icon: Wrench },
   { href: "/terminal", label: "Terminal", icon: Terminal },
   { href: "/assistant", label: "Assistant", icon: MessageSquare },

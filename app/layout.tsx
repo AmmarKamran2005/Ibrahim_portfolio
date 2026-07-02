@@ -18,7 +18,6 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  maximumScale: 1,
   userScalable: true,
   interactiveWidget: "resizes-content",
 };
@@ -31,10 +30,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       data-scroll-behavior="smooth"
       className={`${GeistSans.variable} ${GeistMono.variable}`}
     >
-      <head>
-        <Schema />
-      </head>
       <body className="antialiased overflow-x-hidden font-sans">
+        <Schema />
         <Providers>
           <div className="grain" aria-hidden="true" />
           <div className="aurora" aria-hidden="true">

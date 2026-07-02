@@ -18,21 +18,22 @@ const overview = (
       <p
         style={{ fontWeight: 700, color: "var(--t1)", margin: "0 0 0.5rem", fontSize: "0.9375rem" }}
       >
-        Teams needed high-quality OCR across PDF, PPTX, and images, but existing flows were brittle
-        and inconsistent.
+        Getting text out of scanned PDFs, slide decks, and photos is tedious and unreliable —
+        existing tools break on messy real-world documents.
       </p>
       <p style={{ color: "var(--t2)", fontSize: "0.875rem", lineHeight: 1.7, margin: 0 }}>
-        B.L.A.S.T. focuses on deterministic extraction instead of ad-hoc scripts: one pipeline that
-        can ingest multi-page documents, recover from OCR failures, and ship standardized artifacts
-        for downstream workflows.
+        B.L.A.S.T. reads text out of documents automatically (a technique called OCR) and turns it
+        into clean Markdown or Word files. One pipeline handles multi-page documents, retries
+        automatically when a page fails, and produces deterministic output for the same input. Try
+        it yourself in the live demo.
       </p>
     </div>
 
     <div>
       <div className="section-label">Architecture</div>
       <Callout label="Key Decision">
-        Structured the system around the A.N.T. model (Architect, Navigator, Tool) to keep routing,
-        validation, and extraction logic separated and testable.
+        Split the system into three clear layers — routing, validation, and extraction — so each
+        part stays independently testable and failures are isolated.
       </Callout>
       <div className="flow-diagram" style={{ marginTop: "0.875rem" }}>
         {`Input document (PDF/PPTX/Image)
@@ -55,8 +56,8 @@ const overview = (
         heuristics.
       </p>
       <p style={{ color: "var(--t3)", fontSize: "0.875rem", lineHeight: 1.6, margin: 0 }}>
-        Recent repository work also emphasizes deployment resilience, with multiple cloud-build and
-        dependency compatibility fixes to keep production installs stable.
+        160+ automated tests cover the extraction, retry, and cleanup paths — and the live
+        Streamlit deployment runs the same pipeline as the CLI.
       </p>
     </div>
   </div>
@@ -117,10 +118,30 @@ export default function BlastPage() {
             B.L.A.S.T.
           </h1>
           <div style={{ fontSize: "0.8125rem", color: "var(--t3)" }}>
-            Blueprint. Link. Architect. Stylize. Trigger.
+            Automatic document text-reader (OCR) — PDFs, slides, and images in, clean text out.
           </div>
         </div>
-        <Badge status="LIVE" />
+        <div style={{ display: "flex", alignItems: "center", gap: "0.75rem", flexWrap: "wrap" }}>
+          <a
+            href="https://e92sgmxdkwsrrqvfyujcsn.streamlit.app/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="badge badge-live"
+            style={{ textDecoration: "none" }}
+          >
+            Live demo ↗
+          </a>
+          <a
+            href="https://github.com/devhms/OCR"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="badge badge-complete"
+            style={{ textDecoration: "none" }}
+          >
+            GitHub ↗
+          </a>
+          <Badge status="LIVE" />
+        </div>
       </div>
 
       <ProjectTabs

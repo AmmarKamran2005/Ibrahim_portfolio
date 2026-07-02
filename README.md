@@ -1,7 +1,7 @@
-# Ibrahim Salman - Developer Portfolio
+# Ibrahim Salman — Developer Portfolio
 
-Production-ready Next.js 15 portfolio focused on real engineering work: OCR systems,
-automation pipelines, local-first tooling, and frontend craftsmanship.
+Next.js 15 portfolio focused on real, shipped work: a live RAG-based AI assistant (UET GPT),
+a code-protection tool (Nightshade), OCR systems, and automation pipelines.
 
 ## Tech Stack
 
@@ -12,28 +12,26 @@ automation pipelines, local-first tooling, and frontend craftsmanship.
 - Theme: `next-themes`
 - Assistant: Vercel AI SDK + Groq (`/assistant`, `/api/chat`, `/api/health`)
 
-## Verified Project Data Policy
+## Featured Projects (kept in sync with GitHub)
 
-Project pages are now aligned with source repositories and should not contain speculative claims.
+- **UET GPT** — flagship. Live at https://uet-gpt.vercel.app (`devhms/uet_gpt`)
+- **Nightshade** — code anti-scraping tool, v3.5.0 (`devhms/nightshade`)
+- **B.L.A.S.T.** — OCR engine with live Streamlit demo (`devhms/OCR`)
+- **Dawn Scraper** — news-to-JSON pipeline
+- **Capital Suite** — Java OOP coursework
 
-- Zuban page reflects the current `devhms/Zuban` repository direction (offline STT / Handy-based architecture).
-- B.L.A.S.T. page reflects the current `devhms/OCR` repository direction (OCR pipeline with A.N.T. layering).
-- If a project pivots, update both page copy and `lib/projects.ts` together.
+When a project changes, update `lib/projects.ts`, the matching page under `app/projects/`,
+`data/ibrahim/knowledge.ts` (assistant facts), and `public/llms.txt` together.
 
 ## Security + SEO Baseline
 
-- Security headers are set in `middleware.ts` (`nosniff`, `DENY`, referrer policy, permissions policy, CORP).
-- Canonical URL, robots directives, OpenGraph/Twitter metadata, and keywords are in `lib/metadata.ts`.
-- `app/robots.ts` and `app/sitemap.ts` provide crawler-ready defaults.
+- Security headers in `middleware.ts` (`nosniff`, `DENY`, referrer policy, permissions policy, CORP).
+- Canonical URL, robots, OpenGraph/Twitter metadata in `lib/metadata.ts`; JSON-LD in `components/seo/Schema.tsx`.
+- `app/robots.ts` and `app/sitemap.ts` provide crawler-ready defaults; `public/llms.txt` for AI crawlers.
 
 ## Development
 
-Prerequisites:
-
-- Node.js 18+
-- npm
-
-Commands:
+Prerequisites: Node.js 18+, npm.
 
 ```bash
 npm install
@@ -52,10 +50,8 @@ GROQ_MODEL=llama-3.3-70b-versatile
 
 ## Content Update Checklist
 
-When updating portfolio content:
-
 1. Validate claims against the linked repo README and recent commits.
-2. Keep project list (`lib/projects.ts`) and project page content in sync.
+2. Keep `lib/projects.ts`, project pages, assistant knowledge, and `llms.txt` in sync.
 3. Re-run lint, typecheck, and build before shipping.
 
 ## License
